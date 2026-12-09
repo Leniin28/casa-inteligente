@@ -68,10 +68,36 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
                 )
             }
             composable<Routes.Electricity> {
-                ElectricityRoute(onOpenHistory = { navController.navigate(Routes.History) }, onBack = back)
+                ElectricityRoute(
+                    onOpenHistory = { navController.navigate(Routes.History) },
+                    onBack = {
+                        navController.navigate(Routes.Dashboard) {
+                            popUpTo(Routes.Dashboard) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenWater = {
+                        navController.navigate(Routes.Water) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
             }
             composable<Routes.Water> {
-                WaterRoute(onOpenHistory = { navController.navigate(Routes.History) }, onBack = back)
+                WaterRoute(
+                    onOpenHistory = { navController.navigate(Routes.History) },
+                    onBack = {
+                        navController.navigate(Routes.Dashboard) {
+                            popUpTo(Routes.Dashboard) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenElectricity = {
+                        navController.navigate(Routes.Electricity) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
             }
             composable<Routes.Devices> { DevicesRoute(onBack = back) }
             composable<Routes.History> { HistoryRoute(onBack = back) }

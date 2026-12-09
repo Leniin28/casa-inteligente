@@ -35,17 +35,13 @@ import com.ecore.demo2.core.model.DashboardSummary
 import com.ecore.demo2.core.ui.LoadState
 import com.ecore.demo2.core.ui.components.ArcLegendItem
 import com.ecore.demo2.core.ui.components.AutoRefreshEffect
-import com.ecore.demo2.core.ui.components.BottomNavSection
 import com.ecore.demo2.core.ui.components.BudgetArcCard
 import com.ecore.demo2.core.ui.components.HomeTab
 import com.ecore.demo2.core.ui.components.LoadStateContent
-import com.ecore.demo2.core.ui.components.SmartHomeAssistantFab
-import com.ecore.demo2.core.ui.components.SmartHomeBottomBar
 import com.ecore.demo2.core.ui.components.SmartHomeHeroHeader
 import com.ecore.demo2.core.ui.format.Format
 import com.ecore.demo2.core.ui.preview.PreviewData
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
-import java.util.Locale
 
 @Composable
 fun DashboardRoute(
@@ -93,10 +89,8 @@ fun DashboardScreen(
                 summary = summary,
                 onOpenElectricity = onOpenElectricity,
                 onOpenWater = onOpenWater,
-                onOpenDevices = onOpenDevices,
                 onOpenAlerts = onOpenAlerts,
                 onOpenBudgets = onOpenBudgets,
-                onOpenSystemStatus = onOpenSystemStatus,
             )
         }
     }
@@ -108,132 +102,101 @@ private fun DashboardContent(
     summary: DashboardSummary,
     onOpenElectricity: () -> Unit,
     onOpenWater: () -> Unit,
-    onOpenDevices: () -> Unit,
     onOpenAlerts: () -> Unit,
     onOpenBudgets: () -> Unit,
-    onOpenSystemStatus: () -> Unit,
 ) {
-    val totalBudget = 1200.0
-    val estimatedSpent = ((summary.electricity.energyTodayKwh * 30.0 * 2.32) +
-            (summary.water.litersToday * 30.0 * 0.035)).coerceAtLeast(860.0)
-    val estimatedSavings = (totalBudget - estimatedSpent).coerceAtLeast(0.0)
-    val usedFraction: Float = summary.budgets.firstOrNull()?.usedFraction?.toFloat()
-        ?: (estimatedSpent / totalBudget).toFloat().coerceIn(0f, 1f)
+    val totalBudget = 1200f
+    val spentAmount = 860f
+    val progress: Float = summary.budgets.firstOrNull()?.usedFraction?.toFloat()
+        ?: (spentAmount / totalBudget).coerceIn(0f, 1f)
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 110.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            item {
-                SmartHomeHeroHeader(
-                    userName = userName,
-                    activeTab = HomeTab.PRINCIPAL,
-                    unreadAlerts = summary.unreadAlerts,
-                    onSelectTab = { tab ->
-                        when (tab) {
-                            HomeTab.PRINCIPAL -> Unit
-                            HomeTab.AGUA -> onOpenWater()
-                            HomeTab.LUZ -> onOpenElectricity()
-                        }
-                    },
-                    onOpenAlerts = onOpenAlerts,
-                )
-            }
-
-            item {
-                BudgetArcCard(
-                    title = "Gasto total mensual",
-                    consumedText = formatCurrencyWhole(estimatedSpent),
-                    budgetSubtitle = "de ${formatCurrencyWhole(totalBudget)} presupuestados",
-                    progressFraction = usedFraction,
-                    primaryArcColor = Color(0xFF1D6FE5),
-                    secondaryArcColor = Color(0xFF1AA37A),
-                    legendItems = listOf(
-                        ArcLegendItem("Consumido", formatCurrencyWhole(estimatedSpent), Color(0xFF1D6FE5)),
-                        ArcLegendItem("Esperado", formatCurrencyWhole(totalBudget), Color(0xFFE2E8F0)),
-                        ArcLegendItem("Ahorro est.", formatCurrencyWhole(estimatedSavings), Color(0xFF16A34A)),
-                    ),
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .clickable(onClick = onOpenBudgets),
-                )
-            }
-
-            item {
-                MonthlyHistoryCard(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    UtilityShortcutCard(
-                        title = "GASTO LUZ",
-                        valueText = Format.watts(summary.electricity.power),
-                        subtitle = Format.kwh(summary.electricity.energyTodayKwh),
-                        backgroundColor = Color(0xFFFFF8E1),
-                        accentColor = Color(0xFFF59E0B),
-                        emoji = "⚡",
-                        onClick = onOpenElectricity,
-                        modifier = Modifier.weight(1f),
-                    )
-                    UtilityShortcutCard(
-                        title = "GASTO AGUA",
-                        valueText = Format.liters(summary.water.litersToday),
-                        subtitle = Format.flow(summary.water.flowLitersPerMinute),
-                        backgroundColor = Color(0xFFEBF4FF),
-                        accentColor = Color(0xFF2563EB),
-                        emoji = "💧",
-                        onClick = onOpenWater,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            SmartHomeHeroHeader(
+                userName = userName,
+                activeTab = HomeTab.PRINCIPAL,
+                unreadAlerts = summary.unreadAlerts,
+                onSelectTab = { tab ->
+                    when (tab) {
+                        HomeTab.PRINCIPAL -> Unit
+                        HomeTab.AGUA -> onOpenWater()
+                        HomeTab.LUZ -> onOpenElectricity()
+                    }
+                },
+                onOpenAlerts = onOpenAlerts,
+            )
         }
 
-        SmartHomeAssistantFab(
-            onClick = onOpenSystemStatus,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 18.dp, bottom = 92.dp),
-        )
+        item {
+            BudgetArcCard(
+                title = "Gasto total mensual",
+                consumedText = "$860",
+                budgetSubtitle = "de $1,200 presupuestados",
+                progressFraction = progress,
+                primaryArcColor = Color(0xFF1D6FE5),
+                secondaryArcColor = Color(0xFF1AA37A),
+                legendItems = listOf(
+                    ArcLegendItem("Consumido", "$860", Color(0xFF1D6FE5)),
+                    ArcLegendItem("Esperado", "$1,200", Color(0xFFE2E8F0)),
+                    ArcLegendItem("Ahorro est.", "$340", Color(0xFF16A34A)),
+                ),
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .clickable(onClick = onOpenBudgets),
+            )
+        }
 
-        SmartHomeBottomBar(
-            selectedSection = BottomNavSection.INICIO,
-            onSelectSection = { section ->
-                when (section) {
-                    BottomNavSection.INICIO -> Unit
-                    BottomNavSection.DISPOSITIVOS -> onOpenDevices()
-                    BottomNavSection.PERFIL -> onOpenSystemStatus()
-                }
-            },
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+        item {
+            MonthlyHistoryCard(modifier = Modifier.padding(horizontal = 16.dp))
+        }
+
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                UtilityShortcutCard(
+                    title = "GASTO LUZ",
+                    valueText = Format.watts(summary.electricity.power),
+                    subtitle = Format.kwh(summary.electricity.energyTodayKwh),
+                    backgroundColor = Color(0xFFFFF8E1),
+                    accentColor = Color(0xFFF59E0B),
+                    onClick = onOpenElectricity,
+                    modifier = Modifier.weight(1f),
+                )
+                UtilityShortcutCard(
+                    title = "GASTO AGUA",
+                    valueText = Format.liters(summary.water.litersToday),
+                    subtitle = Format.flow(summary.water.flowLitersPerMinute),
+                    backgroundColor = Color(0xFFEBF4FF),
+                    accentColor = Color(0xFF2563EB),
+                    onClick = onOpenWater,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun MonthlyHistoryCard(
-    modifier: Modifier = Modifier,
-) {
+private fun MonthlyHistoryCard(modifier: Modifier = Modifier) {
     val monthLabels = listOf("E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D")
     val barFractions = listOf(0.55f, 0.62f, 0.44f, 0.52f, 0.76f, 0.58f, 0.64f, 0.60f, 0.72f, 0.56f, 0.48f, 0.54f)
     val highlightedIndex = 8
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         color = Color.White,
         shadowElevation = 2.dp,
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -258,12 +221,12 @@ private fun MonthlyHistoryCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(110.dp),
+                    .height(104.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -283,24 +246,23 @@ private fun MonthlyHistoryCard(
                                 .padding(horizontal = 3.dp),
                             contentAlignment = Alignment.BottomCenter,
                         ) {
-                            val barModifier = if (isHighlighted) {
-                                Modifier
+                            Box(
+                                modifier = Modifier
                                     .fillMaxWidth()
                                     .fillMaxHeight(barFractions[index])
                                     .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(Color(0xFF1D6FE5), Color(0xFF1AA37A)),
-                                        ),
-                                    )
-                            } else {
-                                Modifier
-                                    .fillMaxWidth()
-                                    .fillMaxHeight(barFractions[index])
-                                    .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
-                                    .background(Color(0xFFE8EEF5))
-                            }
-                            Box(modifier = barModifier)
+                                    .then(
+                                        if (isHighlighted) {
+                                            Modifier.background(
+                                                Brush.verticalGradient(
+                                                    listOf(Color(0xFF1D6FE5), Color(0xFF1AA37A)),
+                                                ),
+                                            )
+                                        } else {
+                                            Modifier.background(Color(0xFFE8EEF5))
+                                        },
+                                    ),
+                            )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -323,37 +285,26 @@ private fun UtilityShortcutCard(
     subtitle: String,
     backgroundColor: Color,
     accentColor: Color,
-    emoji: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         color = backgroundColor,
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = title,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = accentColor,
-                )
-                Text(
-                    text = emoji,
-                    fontSize = 15.sp,
-                )
-            }
+            Text(
+                text = title,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = accentColor,
+            )
             Text(
                 text = valueText,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
@@ -366,10 +317,6 @@ private fun UtilityShortcutCard(
             )
         }
     }
-}
-
-private fun formatCurrencyWhole(amount: Double): String {
-    return "$" + String.format(Locale.US, "%,.0f", amount)
 }
 
 @Preview(showBackground = true)

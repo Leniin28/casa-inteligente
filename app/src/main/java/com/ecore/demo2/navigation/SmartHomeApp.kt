@@ -39,8 +39,11 @@ fun SmartHomeApp(isLoggedIn: Boolean?) {
             loggedIn && (onSplash || onAuthScreen) -> navController.navigate(Routes.HomeGraph) {
                 popUpTo(navController.graph.id) { inclusive = true }
             }
-            !loggedIn && !onAuthScreen -> navController.navigate(Routes.Login) {
-                popUpTo(navController.graph.id) { inclusive = true }
+            //
+            !loggedIn && !onAuthScreen -> navController.navigate(Routes.Terms) {
+                popUpTo(navController.graph.id) {
+                    inclusive = true
+                }
             }
         }
     }
@@ -75,8 +78,13 @@ fun SmartHomeApp(isLoggedIn: Boolean?) {
     }
 }
 
-private val AUTH_ROUTES = listOf(Routes.Login::class, Routes.Register::class, Routes.ForgotPassword::class)
-
+//Autenticacion Terminos y condiciones
+private val AUTH_ROUTES = listOf(
+    Routes.Terms::class,
+    Routes.Login::class,
+    Routes.Register::class,
+    Routes.ForgotPassword::class
+)
 private fun NavDestination?.isInGraph(destination: TopLevelDestination): Boolean =
     this?.hierarchy?.any { it.hasRoute(destination.graphClass) } == true
 

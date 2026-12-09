@@ -9,7 +9,9 @@ plugins {
 android {
     namespace = "com.ecore.demo2"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -56,6 +58,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.ui.graphics)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -73,6 +76,8 @@ dependencies {
 
     //Agregue la dependencia de Splashscreen
     implementation("androidx.core:core-splashscreen:1.2.0")
+    implementation(libs.androidx.compose.runtime)
+
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

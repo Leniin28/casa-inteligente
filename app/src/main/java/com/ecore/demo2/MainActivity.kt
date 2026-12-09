@@ -1,4 +1,3 @@
-
 package com.ecore.demo2
 
 import android.os.Bundle

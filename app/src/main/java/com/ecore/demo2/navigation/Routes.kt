@@ -9,6 +9,9 @@ import kotlinx.serialization.Serializable
 object Routes {
     // Autenticación (sin barra inferior)
     @Serializable data object Splash
+
+    //Terminos y Condiciones
+    @Serializable data object Terms
     @Serializable data object Login
     @Serializable data object Register
     @Serializable data object ForgotPassword

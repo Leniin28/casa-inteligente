@@ -19,6 +19,10 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FloatingActionButton
+import com.ecore.demo2.R
 
 /**
  * Contenedor principal: barra inferior + NavHost.
@@ -51,6 +55,24 @@ fun SmartHomeApp(isLoggedIn: Boolean?) {
     Scaffold(
         // Cada pantalla gestiona su barra superior; aquí solo se reserva la barra inferior.
         contentWindowInsets = WindowInsets(0),
+        floatingActionButtonPosition = FabPosition.End,
+        floatingActionButton = {
+            if (showBottomBar) {
+                FloatingActionButton(
+                    onClick = {
+                        navController.navigate(Routes.AssistantGraph) {
+                            launchSingleTop = true
+                        }
+                    },
+                    shape = CircleShape,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_nav_assistant),
+                        contentDescription = "Abrir asistente",
+                    )
+                }
+            }
+        },
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {

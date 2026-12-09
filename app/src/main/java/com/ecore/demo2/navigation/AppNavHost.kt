@@ -78,7 +78,7 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
         }
 
         navigation<Routes.AssistantGraph>(startDestination = Routes.Assistant) {
-            composable<Routes.Assistant> { AssistantRoute() }
+            composable<Routes.Assistant> { AssistantRoute(onBack = back) }
         }
 
         navigation<Routes.AlertsGraph>(startDestination = Routes.Alerts) {

@@ -23,8 +23,8 @@ ESP32 + sensores (INA226, YF-S401... aún por decidir)
         │
         ▼
 Backend local en la laptop (FastAPI + SQLite)      ← adapta los sensores al contrato
-        │   (en el futuro: análisis + IA local)
-        ▼
+        │   (asistente conectado a OpenRouter de forma opcional)
+    ▼
 REST API  (/api/...)
         │
         ▼

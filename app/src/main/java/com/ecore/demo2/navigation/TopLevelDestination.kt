@@ -13,7 +13,6 @@ enum class TopLevelDestination(
 ) {
     HOME("Inicio", R.drawable.ic_nav_home, Routes.HomeGraph, Routes.HomeGraph::class),
     DATA("Datos", R.drawable.ic_nav_data, Routes.DataGraph, Routes.DataGraph::class),
-    ASSISTANT("IA", R.drawable.ic_nav_assistant, Routes.AssistantGraph, Routes.AssistantGraph::class),
     ALERTS("Alertas", R.drawable.ic_nav_alerts, Routes.AlertsGraph, Routes.AlertsGraph::class),
     MORE("Más", R.drawable.ic_nav_more, Routes.MoreGraph, Routes.MoreGraph::class),
 }

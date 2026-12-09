@@ -19,7 +19,8 @@ class Settings(BaseSettings):
 
     # "demo" = datos simulados. "sensors" = telemetría real recibida en POST /api/telemetry.
     data_mode: Literal["demo", "sensors"] = "demo"
-
+    openrouter_api_key: SecretStr | None = None
+    openrouter_model: str = "google/gemini-3.1-flash-lite"
     # Clave que el ESP32 envía en la cabecera X-Device-Key. Vacía = ingesta deshabilitada (503).
     device_api_key: SecretStr | None = None
     # Sin paquetes durante este tiempo, el ESP32 se considera desconectado.

@@ -1,7 +1,8 @@
 # Backend local — Casa Inteligente
 
-API REST en **FastAPI** que se ejecuta en la laptop. Hoy sirve datos **demo** simulados; más adelante
-recibirá los datos del ESP32 y conectará la IA local, sin cambiar el contrato con Android.
+API REST en **FastAPI** que se ejecuta en la computadora. Sirve lecturas
+simuladas en modo Demo o telemetría del ESP32 en modo `sensors`. El asistente
+puede generar respuestas con OpenRouter cuando el servidor tiene una clave configurada.
 
 Stack: Python 3.12+ (probado con 3.14), FastAPI, SQLModel (SQLAlchemy + Pydantic), SQLite, Uvicorn.
 
@@ -28,6 +29,20 @@ Internet.
 Si la app muestra "No se pudo conectar con el backend" en Android 17+, comprueba que se concedió el
 permiso de red local ("Dispositivos cercanos"): sin él el sistema bloquea la conexión.
 
+## Probar el asistente con OpenRouter
+
+1. En `backend/.env`, conserva `SMARTHOME_DATA_MODE=demo` y configura
+   `SMARTHOME_OPENROUTER_API_KEY` con tu clave de OpenRouter.
+2. Reinicia FastAPI desde la carpeta `backend`.
+3. En el emulador, selecciona **Casa real (API)** y usa la URL
+   `http://10.0.2.2:8000/`. Inicia sesión con `demo@casa.local` y `demo1234`.
+4. Abre el asistente y pregunta «¿Cuánta agua y electricidad llevamos hoy?».
+
+FastAPI genera las lecturas simuladas y OpenRouter redacta la respuesta.
+El modelo predeterminado es `google/gemini-3.1-flash-lite` y se puede cambiar
+con `SMARTHOME_OPENROUTER_MODEL`. Si el servidor no tiene una clave, el
+asistente usa respuestas por palabras clave. Solo el servidor necesita la clave.
+
 ## Tests
 
 ```powershell
@@ -43,7 +58,9 @@ Variables con prefijo `SMARTHOME_` (ver `.env.example`):
 | Variable | Por defecto | Descripción |
 |---|---|---|
 | `SMARTHOME_DATABASE_URL` | `sqlite:///./smarthome.db` | Base de datos |
-| `SMARTHOME_DATA_MODE` | `demo` | Origen de los datos |
+| `SMARTHOME_DATA_MODE` | `demo` | `demo` (simulado) o `sensors` (telemetría del ESP32) |
+| `SMARTHOME_DEVICE_API_KEY` | vacía (ingesta deshabilitada) | Clave `X-Device-Key` del ESP32, ≥ 16 caracteres |
+| `SMARTHOME_ESP32_TIMEOUT_SECONDS` | `60` | Sin paquetes durante este tiempo → ESP32 desconectado |
 | `SMARTHOME_TIMEZONE` | zona del sistema | Para calcular "hoy" |
 | `SMARTHOME_SESSION_TTL_HOURS` | `72` | Duración de la sesión |
 | `SMARTHOME_SEED_DEMO_USER` | `true` | Crear usuario demo |
@@ -59,10 +76,13 @@ No hay secretos en el repositorio. `.env` y `*.db` están en `.gitignore`.
 | `app/routers/data.py` | dashboard, electricidad, agua, dispositivos, alertas, presupuestos, historial |
 | `app/routers/assistant.py` | chat del asistente |
 | `app/routers/system.py` | `/health` y estado del sistema |
+| `app/routers/telemetry.py` | `POST /api/telemetry` (ingesta del ESP32, clave de dispositivo) |
 | `app/services/simulator.py` | simulador determinista (igual que el de Android) |
-| `app/services/providers.py` | `DataProvider`: capa que adapta el hardware |
+| `app/services/providers.py` | `DataProvider`: capa que adapta el hardware; elige demo o sensors |
+| `app/services/telemetry.py` | ingesta de telemetría y `TelemetryDataProvider` (modo sensors) |
 | `app/services/budgets.py` | proyección de presupuestos |
-| `app/services/assistant.py` | respuestas del asistente (reglas; futuro: IA local) |
+| `app/services/assistant.py` | respuestas por palabras clave cuando falta la clave de OpenRouter |
+| `app/services/openrouter.py` | envía la pregunta y las lecturas al modelo |
 | `app/security.py` | PBKDF2-SHA256 y tokens de sesión |
 
 ## Seguridad
@@ -74,6 +94,6 @@ No hay secretos en el repositorio. `.env` y `*.db` están en `.gitignore`.
 
 ## Próximos pasos (fuera de esta fase)
 
-- **ESP32 real**: endpoint de ingesta (o MQTT) que guarde lecturas en SQLite + `SensorDataProvider`
-  que las lea. Los routers y la app no cambian.
-- **IA local**: sustituir `generate_reply` en `app/services/assistant.py` por la llamada al modelo local.
+- **ESP32 real**: el backend ya recibe telemetría normalizada (ver
+  [docs/ESP32-INTEGRATION.md](../docs/ESP32-INTEGRATION.md)); falta el firmware. Mientras tanto,
+  `tools/esp32_simulator/` envía telemetría real por HTTP.

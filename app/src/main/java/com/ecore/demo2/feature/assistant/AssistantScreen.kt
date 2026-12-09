@@ -28,18 +28,24 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ecore.demo2.core.model.AssistantMessage
 import com.ecore.demo2.core.model.MessageRole
 import com.ecore.demo2.core.ui.components.ScreenScaffold
-import com.ecore.demo2.core.ui.components.SectionCard
 import com.ecore.demo2.core.ui.preview.PreviewData
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 
 @Composable
-fun AssistantRoute(viewModel: AssistantViewModel = hiltViewModel()) {
+fun AssistantRoute(
+    onBack: () -> Unit,
+    viewModel: AssistantViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     AssistantScreen(
         state = state,
         onInputChange = viewModel::onInputChange,
         onSend = viewModel::send,
         onClear = viewModel::clearConversation,
+        onBack = onBack,
     )
 }
 
@@ -51,6 +57,7 @@ fun AssistantScreen(
     onInputChange: (String) -> Unit,
     onSend: () -> Unit,
     onClear: () -> Unit,
+    onBack: () -> Unit,
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(state.messages.size) {
@@ -59,8 +66,9 @@ fun AssistantScreen(
 
     ScreenScaffold(
         title = "Asistente IA",
+        onBack = onBack,
         actions = { TextButton(onClick = onClear) { Text("Limpiar") } },
-    ) { padding ->
+    )  { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             LazyColumn(
                 state = listState,
@@ -95,12 +103,36 @@ fun AssistantScreen(
 
 @Composable
 private fun MessageItem(message: AssistantMessage) {
-    val author = if (message.role == MessageRole.USER) "Tú" else "Asistente"
-    SectionCard(title = author) { Text(message.text) }
+    val isFromUser = message.role == MessageRole.USER
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isFromUser) Arrangement.End else Arrangement.Start,
+    ) {
+        Surface(
+            modifier = Modifier.widthIn(max = 280.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = if (isFromUser) colors.primaryContainer else colors.surfaceVariant,
+            contentColor = if (isFromUser) colors.onPrimaryContainer else colors.onSurfaceVariant,
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = if (isFromUser) "Tú" else "Asistente",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Text(text = message.text)
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true)
+
 @Composable
 private fun AssistantScreenPreview() {
-    SmartHomeTheme { AssistantScreen(AssistantUiState(PreviewData.messages, input = "¿Y el agua?"), {}, {}, {}) }
+    SmartHomeTheme { AssistantScreen(AssistantUiState(PreviewData.messages, input = "¿Y el agua?"), {}, {}, {}, onBack = {},) }
 }

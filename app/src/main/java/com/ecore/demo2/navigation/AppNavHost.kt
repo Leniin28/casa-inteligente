@@ -31,6 +31,12 @@ import com.ecore.demo2.feature.water.WaterRoute
 @Composable
 fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
     val back: () -> Unit = { navController.popBackStack() }
+    val openHome: () -> Unit = {
+        navController.navigate(Routes.HomeGraph) {
+            popUpTo(Routes.HomeGraph) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
 
     NavHost(navController = navController, startDestination = Routes.Splash, modifier = modifier) {
         composable<Routes.Splash> { SplashScreen() }
@@ -70,12 +76,9 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             composable<Routes.Electricity> {
                 ElectricityRoute(
                     onOpenHistory = { navController.navigate(Routes.History) },
-                    onBack = {
-                        navController.navigate(Routes.Dashboard) {
-                            popUpTo(Routes.Dashboard) { inclusive = false }
-                            launchSingleTop = true
-                        }
-                    },
+                    onOpenAlerts = { navController.navigate(Routes.Alerts) },
+                    onBack = back,
+                    onOpenHome = openHome,
                     onOpenWater = {
                         navController.navigate(Routes.Water) {
                             launchSingleTop = true
@@ -86,12 +89,9 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             composable<Routes.Water> {
                 WaterRoute(
                     onOpenHistory = { navController.navigate(Routes.History) },
-                    onBack = {
-                        navController.navigate(Routes.Dashboard) {
-                            popUpTo(Routes.Dashboard) { inclusive = false }
-                            launchSingleTop = true
-                        }
-                    },
+                    onOpenAlerts = { navController.navigate(Routes.Alerts) },
+                    onBack = back,
+                    onOpenHome = openHome,
                     onOpenElectricity = {
                         navController.navigate(Routes.Electricity) {
                             launchSingleTop = true

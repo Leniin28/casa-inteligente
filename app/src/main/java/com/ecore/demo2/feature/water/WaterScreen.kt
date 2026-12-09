@@ -42,7 +42,9 @@ import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 @Composable
 fun WaterRoute(
     onOpenHistory: () -> Unit,
+    onOpenAlerts: () -> Unit = {},
     onBack: () -> Unit,
+    onOpenHome: () -> Unit = onBack,
     onOpenElectricity: () -> Unit = {},
     viewModel: WaterViewModel = hiltViewModel(),
 ) {
@@ -52,7 +54,9 @@ fun WaterRoute(
         state = state,
         onRetry = viewModel::refresh,
         onOpenHistory = onOpenHistory,
+        onOpenAlerts = onOpenAlerts,
         onBack = onBack,
+        onOpenHome = onOpenHome,
         onOpenElectricity = onOpenElectricity,
     )
 }
@@ -62,7 +66,9 @@ fun WaterScreen(
     state: WaterUiState,
     onRetry: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenAlerts: () -> Unit = {},
     onBack: () -> Unit,
+    onOpenHome: () -> Unit = onBack,
     onOpenElectricity: () -> Unit = {},
 ) {
     Box(
@@ -74,7 +80,8 @@ fun WaterScreen(
             WaterContent(
                 reading = reading,
                 onOpenHistory = onOpenHistory,
-                onBack = onBack,
+                onOpenAlerts = onOpenAlerts,
+                onOpenHome = onOpenHome,
                 onOpenElectricity = onOpenElectricity,
             )
         }
@@ -85,10 +92,13 @@ fun WaterScreen(
 private fun WaterContent(
     reading: WaterReading,
     onOpenHistory: () -> Unit,
-    onBack: () -> Unit,
+    onOpenAlerts: () -> Unit,
+    onOpenHome: () -> Unit,
     onOpenElectricity: () -> Unit,
 ) {
-    val progress: Float = (210f / 480f).coerceIn(0f, 1f)
+    val todayLitersText = Format.liters(reading.litersToday)
+    val exampleGoalLiters = 500.0
+    val progress: Float = (reading.litersToday / exampleGoalLiters).toFloat().coerceIn(0f, 1f)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -97,32 +107,32 @@ private fun WaterContent(
     ) {
         item {
             SmartHomeHeroHeader(
-                userName = "Laura Méndez",
+                userName = "Mi casa",
                 activeTab = HomeTab.AGUA,
-                unreadAlerts = 4,
+                unreadAlerts = 0,
                 onSelectTab = { tab ->
                     when (tab) {
                         HomeTab.AGUA -> Unit
-                        HomeTab.PRINCIPAL -> onBack()
+                        HomeTab.PRINCIPAL -> onOpenHome()
                         HomeTab.LUZ -> onOpenElectricity()
                     }
                 },
-                onOpenAlerts = onOpenHistory,
+                onOpenAlerts = onOpenAlerts,
             )
         }
 
         item {
             BudgetArcCard(
-                title = "Consumo de agua",
-                consumedText = "$210",
-                budgetSubtitle = "de $480 presupuestados",
+                title = "Consumo de agua (Ejemplo de meta)",
+                consumedText = todayLitersText,
+                budgetSubtitle = "de ${Format.liters(exampleGoalLiters)} de referencia",
                 progressFraction = progress,
                 primaryArcColor = Color(0xFF1565C0),
                 secondaryArcColor = Color(0xFF29B6F6),
                 legendItems = listOf(
-                    ArcLegendItem("Consumido", "$210", Color(0xFF1565C0)),
-                    ArcLegendItem("Presupuesto", "$480", Color(0xFFE2E8F0)),
-                    ArcLegendItem("Restante", "$270", Color(0xFF16A34A)),
+                    ArcLegendItem("Hoy", todayLitersText, Color(0xFF1565C0)),
+                    ArcLegendItem("Caudal", Format.flow(reading.flowLitersPerMinute), Color(0xFF0284C7)),
+                    ArcLegendItem("Referencia", "Ejemplo", Color(0xFFE2E8F0)),
                 ),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -140,15 +150,15 @@ private fun WaterContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     WaterMetricTile(
-                        label = "ESTE MES",
-                        value = "18 m³",
+                        label = "HOY",
+                        value = todayLitersText,
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF1976D2),
                         modifier = Modifier.weight(1f),
                     )
                     WaterMetricTile(
-                        label = "MES ANTERIOR",
-                        value = "22 m³",
+                        label = "CAUDAL ACTUAL",
+                        value = Format.flow(reading.flowLitersPerMinute),
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF3949AB),
                         modifier = Modifier.weight(1f),
@@ -160,14 +170,14 @@ private fun WaterContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     WaterMetricTile(
-                        label = "PROMEDIO DIARIO",
-                        value = "0.6 m³",
+                        label = "MES ANTERIOR (EJEMPLO)",
+                        value = "22 m³",
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF8E24AA),
                         modifier = Modifier.weight(1f),
                     )
                     WaterMetricTile(
-                        label = "AHORRO AGUA",
+                        label = "AHORRO AGUA (EJEMPLO)",
                         value = "18%",
                         containerColor = Color(0xFFE9FBF0),
                         accentColor = Color(0xFF16A34A),
@@ -191,12 +201,16 @@ private fun WaterContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Consejo · Caudal: ${Format.flow(reading.flowLitersPerMinute)}",
+                        text = if (reading.flowLitersPerMinute > 0.0) {
+                            "Historial · Hay consumo de agua ahora mismo (${Format.flow(reading.flowLitersPerMinute)})"
+                        } else {
+                            "Historial · Sin consumo en este momento"
+                        },
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = Color(0xFF0F172A),
                     )
                     Text(
-                        text = "Hoy: ${Format.liters(reading.litersToday)} · Actualizado ${Format.time(reading.timestamp)}",
+                        text = "Hoy: $todayLitersText · Actualizado ${Format.time(reading.timestamp)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF475569),
                     )
@@ -241,6 +255,14 @@ private fun WaterMetricTile(
 @Composable
 private fun WaterScreenPreview() {
     SmartHomeTheme {
-        WaterScreen(WaterUiState(LoadState.Success(PreviewData.water)), {}, {}, {})
+        WaterScreen(
+            state = WaterUiState(LoadState.Success(PreviewData.water)),
+            onRetry = {},
+            onOpenHistory = {},
+            onOpenAlerts = {},
+            onBack = {},
+            onOpenHome = {},
+            onOpenElectricity = {},
+        )
     }
 }

@@ -46,7 +46,7 @@ fun SmartHomeApp(isLoggedIn: Boolean?) {
     }
 
     val showBottomBar = isLoggedIn == true &&
-        TopLevelDestination.entries.any { currentDestination.isInGraph(it) }
+            TopLevelDestination.entries.any { currentDestination.isInGraph(it) }
 
     Scaffold(
         // Cada pantalla gestiona su barra superior; aquí solo se reserva la barra inferior.
@@ -81,6 +81,14 @@ private fun NavDestination?.isInGraph(destination: TopLevelDestination): Boolean
     this?.hierarchy?.any { it.hasRoute(destination.graphClass) } == true
 
 private fun NavController.navigateToTopLevel(destination: TopLevelDestination) {
+    if (destination == TopLevelDestination.HOME) {
+        navigate(Routes.HomeGraph) {
+            popUpTo(Routes.HomeGraph) { inclusive = true }
+            launchSingleTop = true
+        }
+        return
+    }
+
     navigate(destination.graph) {
         // Vuelve a Inicio al pulsar "atrás" y conserva el estado de cada pestaña.
         popUpTo(Routes.Dashboard) { saveState = true }

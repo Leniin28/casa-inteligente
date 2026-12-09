@@ -42,7 +42,9 @@ import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 @Composable
 fun ElectricityRoute(
     onOpenHistory: () -> Unit,
+    onOpenAlerts: () -> Unit = {},
     onBack: () -> Unit,
+    onOpenHome: () -> Unit = onBack,
     onOpenWater: () -> Unit = {},
     viewModel: ElectricityViewModel = hiltViewModel(),
 ) {
@@ -52,7 +54,9 @@ fun ElectricityRoute(
         state = state,
         onRetry = viewModel::refresh,
         onOpenHistory = onOpenHistory,
+        onOpenAlerts = onOpenAlerts,
         onBack = onBack,
+        onOpenHome = onOpenHome,
         onOpenWater = onOpenWater,
     )
 }
@@ -62,7 +66,9 @@ fun ElectricityScreen(
     state: ElectricityUiState,
     onRetry: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenAlerts: () -> Unit = {},
     onBack: () -> Unit,
+    onOpenHome: () -> Unit = onBack,
     onOpenWater: () -> Unit = {},
 ) {
     Box(
@@ -74,7 +80,8 @@ fun ElectricityScreen(
             ElectricityContent(
                 reading = reading,
                 onOpenHistory = onOpenHistory,
-                onBack = onBack,
+                onOpenAlerts = onOpenAlerts,
+                onOpenHome = onOpenHome,
                 onOpenWater = onOpenWater,
             )
         }
@@ -85,10 +92,13 @@ fun ElectricityScreen(
 private fun ElectricityContent(
     reading: ElectricalReading,
     onOpenHistory: () -> Unit,
-    onBack: () -> Unit,
+    onOpenAlerts: () -> Unit,
+    onOpenHome: () -> Unit,
     onOpenWater: () -> Unit,
 ) {
-    val progress: Float = (650f / 1000f).coerceIn(0f, 1f)
+    val todayKwhText = Format.kwh(reading.energyTodayKwh)
+    val exampleGoalKwh = 15.0
+    val progress: Float = (reading.energyTodayKwh / exampleGoalKwh).toFloat().coerceIn(0f, 1f)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -97,32 +107,32 @@ private fun ElectricityContent(
     ) {
         item {
             SmartHomeHeroHeader(
-                userName = "Laura Méndez",
+                userName = "Mi casa",
                 activeTab = HomeTab.LUZ,
-                unreadAlerts = 4,
+                unreadAlerts = 0,
                 onSelectTab = { tab ->
                     when (tab) {
                         HomeTab.LUZ -> Unit
-                        HomeTab.PRINCIPAL -> onBack()
+                        HomeTab.PRINCIPAL -> onOpenHome()
                         HomeTab.AGUA -> onOpenWater()
                     }
                 },
-                onOpenAlerts = onOpenHistory,
+                onOpenAlerts = onOpenAlerts,
             )
         }
 
         item {
             BudgetArcCard(
-                title = "Consumo de luz",
-                consumedText = "$650",
-                budgetSubtitle = "de $1,000 presupuestados",
+                title = "Consumo de luz (Ejemplo de meta)",
+                consumedText = todayKwhText,
+                budgetSubtitle = "de ${Format.kwh(exampleGoalKwh)} de referencia",
                 progressFraction = progress,
                 primaryArcColor = Color(0xFF168A4B),
                 secondaryArcColor = Color(0xFF4ADE80),
                 legendItems = listOf(
-                    ArcLegendItem("Consumido", "$650", Color(0xFF16A34A)),
-                    ArcLegendItem("Presupuesto", "$1,000", Color(0xFFE2E8F0)),
-                    ArcLegendItem("Restante", "$350", Color(0xFF15803D)),
+                    ArcLegendItem("Hoy", todayKwhText, Color(0xFF16A34A)),
+                    ArcLegendItem("Potencia", Format.watts(reading.power), Color(0xFFF59E0B)),
+                    ArcLegendItem("Referencia", "Ejemplo", Color(0xFFE2E8F0)),
                 ),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -140,15 +150,15 @@ private fun ElectricityContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     ElectricityMetricTile(
-                        label = "ESTE MES",
-                        value = "280 kWh",
+                        label = "HOY",
+                        value = todayKwhText,
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFF16A34A),
                         modifier = Modifier.weight(1f),
                     )
                     ElectricityMetricTile(
-                        label = "MES ANTERIOR",
-                        value = "320 kWh",
+                        label = "POTENCIA",
+                        value = Format.watts(reading.power),
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFF2563EB),
                         modifier = Modifier.weight(1f),
@@ -160,14 +170,14 @@ private fun ElectricityContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     ElectricityMetricTile(
-                        label = "COSTO KWH",
+                        label = "COSTO KWH (EJEMPLO)",
                         value = "$2.32",
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFF0D9488),
                         modifier = Modifier.weight(1f),
                     )
                     ElectricityMetricTile(
-                        label = "PICO DE USO",
+                        label = "PICO DE USO (EJEMPLO)",
                         value = "19:00h",
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFFEA580C),
@@ -191,12 +201,12 @@ private fun ElectricityContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Alerta horaria · ${Format.watts(reading.power)} (${Format.volts(reading.voltage)} · ${Format.amps(reading.current)})",
+                        text = "Historial · ${Format.watts(reading.power)} (${Format.volts(reading.voltage)} ·${Format.amps(reading.current)})",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = Color(0xFF0F172A),
                     )
                     Text(
-                        text = "Hoy: ${Format.kwh(reading.energyTodayKwh)} · Actualizado ${Format.time(reading.timestamp)}",
+                        text = "Hoy: $todayKwhText · Actualizado ${Format.time(reading.timestamp)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF475569),
                     )
@@ -241,6 +251,14 @@ private fun ElectricityMetricTile(
 @Composable
 private fun ElectricityScreenPreview() {
     SmartHomeTheme {
-        ElectricityScreen(ElectricityUiState(LoadState.Success(PreviewData.electricity)), {}, {}, {})
+        ElectricityScreen(
+            state = ElectricityUiState(LoadState.Success(PreviewData.electricity)),
+            onRetry = {},
+            onOpenHistory = {},
+            onOpenAlerts = {},
+            onBack = {},
+            onOpenHome = {},
+            onOpenWater = {},
+        )
     }
 }

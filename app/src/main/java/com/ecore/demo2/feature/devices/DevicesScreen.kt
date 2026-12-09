@@ -1,10 +1,12 @@
 package com.ecore.demo2.feature.devices
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,9 +16,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.core.model.DeviceStatus
 import com.ecore.demo2.core.ui.LoadState
 import com.ecore.demo2.core.ui.components.LoadStateContent
 import com.ecore.demo2.core.ui.components.ScreenScaffold
+import com.ecore.demo2.core.ui.components.SectionCard
+import com.ecore.demo2.core.ui.format.Format
 import com.ecore.demo2.core.ui.preview.PreviewData
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 import com.ecore.demo2.feature.devices.components.DeviceItem
@@ -42,10 +47,29 @@ fun DevicesScreen(state: DevicesUiState, onRefresh: () -> Unit, onBack: () -> Un
             modifier = Modifier.padding(padding),
             emptyMessage = "Todavía no se ha detectado ningún dispositivo.",
         ) { devices ->
+            val activeCount = devices.count { it.status != DeviceStatus.INACTIVE }
+            val totalPower = devices.sumOf { if (it.status != DeviceStatus.INACTIVE) it.estimatedPowerWatts else 0.0 }
+
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                item {
+                    SectionCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Resumen de dispositivos", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = "Activos: $activeCount de ${devices.size} detectados",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                text = "Consumo estimado actual: ${Format.watts(totalPower)}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
                 items(devices, key = { it.id }) { device -> DeviceItem(device) }
             }
         }

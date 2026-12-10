@@ -36,15 +36,15 @@ fun ScreenScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
-        containerColor = Color(0xFFF4F7FB),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(title, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF4F7FB)),
+                title = { Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Volver", tint = Color(0xFF0F172A))
+                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Volver", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 },
@@ -65,7 +65,7 @@ fun SectionCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = 1.dp,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -74,7 +74,7 @@ fun SectionCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A),
+                        color = MaterialTheme.colorScheme.onSurface,
                     ),
                 )
             }
@@ -90,8 +90,8 @@ fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label, color = Color(0xFF475569))
-        Text(value, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -99,7 +99,7 @@ fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
 @Composable
 fun MetricBlock(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier.padding(vertical = 4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = Color(0xFF64748B))
-        Text(value, style = MaterialTheme.typography.headlineMedium, color = Color(0xFF0F172A), fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
     }
 }

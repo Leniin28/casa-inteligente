@@ -74,7 +74,7 @@ fun WaterScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F7FB)),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         LoadStateContent(state.reading, onRetry = onRetry, modifier = Modifier.fillMaxSize()) { reading ->
             WaterContent(

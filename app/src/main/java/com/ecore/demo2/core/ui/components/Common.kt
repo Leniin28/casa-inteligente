@@ -8,24 +8,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecore.demo2.R
 
-// Componentes básicos reutilizables. Deliberadamente sencillos: el diseño final es tarea del equipo.
-
-/** Scaffold con barra superior y botón "volver" opcional. */
+/** Scaffold con barra superior, fondo unificado del dashboard y botón "volver" opcional. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenScaffold(
@@ -35,13 +36,15 @@ fun ScreenScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
+        containerColor = Color(0xFFF4F7FB),
         topBar = {
             TopAppBar(
-                title = { Text(title) },
+                title = { Text(title, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A)) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF4F7FB)),
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Volver")
+                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Volver", tint = Color(0xFF0F172A))
                         }
                     }
                 },
@@ -52,30 +55,43 @@ fun ScreenScaffold(
     )
 }
 
-/** Tarjeta simple con título opcional. */
+/** Tarjeta unificada estilo dashboard con título opcional. */
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = Color.White,
+        shadowElevation = 1.dp,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (title != null) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF0F172A),
+                    ),
+                )
+            }
             content()
         }
     }
 }
 
-/** Etiqueta y valor en una línea: "Voltaje ........ 12.1 V". */
+/** Etiqueta y valor en una línea. */
 @Composable
 fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 2.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label)
-        Text(value, fontWeight = FontWeight.Bold)
+        Text(label, color = Color(0xFF475569))
+        Text(value, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
     }
 }
 
@@ -83,7 +99,7 @@ fun ValueRow(label: String, value: String, modifier: Modifier = Modifier) {
 @Composable
 fun MetricBlock(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier.padding(vertical = 4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-        Text(value, style = MaterialTheme.typography.headlineMedium)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = Color(0xFF64748B))
+        Text(value, style = MaterialTheme.typography.headlineMedium, color = Color(0xFF0F172A), fontWeight = FontWeight.Bold)
     }
 }

@@ -36,6 +36,12 @@ fun AppNavHost(
     onAcceptTerms: () -> Unit
 ) {
     val back: () -> Unit = { navController.popBackStack() }
+    val openHome: () -> Unit = {
+        navController.navigate(Routes.HomeGraph) {
+            popUpTo(Routes.HomeGraph) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
 
     NavHost(navController = navController, startDestination = Routes.Splash, modifier = modifier) {
         composable<Routes.Splash> { SplashScreen() }
@@ -88,10 +94,30 @@ fun AppNavHost(
                 )
             }
             composable<Routes.Electricity> {
-                ElectricityRoute(onOpenHistory = { navController.navigate(Routes.History) }, onBack = back)
+                ElectricityRoute(
+                    onOpenHistory = { navController.navigate(Routes.History) },
+                    onOpenAlerts = { navController.navigate(Routes.Alerts) },
+                    onBack = back,
+                    onOpenHome = openHome,
+                    onOpenWater = {
+                        navController.navigate(Routes.Water) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
             }
             composable<Routes.Water> {
-                WaterRoute(onOpenHistory = { navController.navigate(Routes.History) }, onBack = back)
+                WaterRoute(
+                    onOpenHistory = { navController.navigate(Routes.History) },
+                    onOpenAlerts = { navController.navigate(Routes.Alerts) },
+                    onBack = back,
+                    onOpenHome = openHome,
+                    onOpenElectricity = {
+                        navController.navigate(Routes.Electricity) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
             }
             composable<Routes.Devices> { DevicesRoute(onBack = back) }
             composable<Routes.History> { HistoryRoute(onBack = back) }

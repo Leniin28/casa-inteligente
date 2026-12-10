@@ -5,6 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.ecore.demo2.core.repository.SmartHomeRepository
 import com.ecore.demo2.core.ui.LoadState
 import com.ecore.demo2.core.ui.loadCatching
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,8 +26,35 @@ class DevicesViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(DevicesUiState())
     val uiState: StateFlow<DevicesUiState> = _uiState.asStateFlow()
 
+    private val firebaseRef = try {
+        FirebaseDatabase.getInstance().reference
+    } catch (_: Exception) {
+        null
+    }
+
     init {
         refresh()
+        try {
+            firebaseRef?.addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val voltajeObj = findValueByKey(snapshot, "voltaje_v") ?: findValueByKey(snapshot, "voltage")
+                    val v = (voltajeObj as? Number)?.toDouble()
+
+                    val nivelObj = findValueByKey(snapshot, "nivel_agua_pct") ?: findValueByKey(snapshot, "nivel_agua")
+                    val n = (nivelObj as? Number)?.toDouble()
+                    val pct = if (n != null) {
+                        val percentage = if (n <= 1.0 && n >= 0.0) n * 100.0 else n
+                        percentage.coerceIn(0.0, 100.0)
+                    } else {
+                        null
+                    }
+
+                    _uiState.update { it.copy(liveVoltage = v ?: it.liveVoltage, liveWaterPercent = pct ?: it.liveWaterPercent) }
+                }
+
+                override fun onCancelled(error: DatabaseError) {}
+            })
+        } catch (_: Exception) {}
     }
 
     fun refresh() {
@@ -32,5 +63,16 @@ class DevicesViewModel @Inject constructor(
             val result = loadCatching(isEmpty = { it.isEmpty() }) { repository.getDevices() }
             _uiState.update { it.copy(devices = result) }
         }
+    }
+
+    private fun findValueByKey(snapshot: DataSnapshot, targetKey: String): Any? {
+        if (snapshot.key.equals(targetKey, ignoreCase = true)) {
+            return snapshot.value
+        }
+        for (child in snapshot.children) {
+            val found = findValueByKey(child, targetKey)
+            if (found != null) return found
+        }
+        return null
     }
 }

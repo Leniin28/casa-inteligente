@@ -19,16 +19,16 @@ fun MoreMenuScreen(
     onOpenSystemStatus: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
-    ScreenScaffold(title = "Más") { padding ->
+    ScreenScaffold(title = "Más Opciones") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            MenuButton("Presupuestos", onOpenBudgets)
-            MenuButton("Perfil", onOpenProfile)
-            MenuButton("Ajustes", onOpenSettings)
-            MenuButton("Estado del sistema", onOpenSystemStatus)
-            MenuButton("Acerca de", onOpenAbout)
+            DashboardMenuCard(title = "Presupuestos", subtitle = "Límites de consumo para luz y agua", onClick = onOpenBudgets)
+            DashboardMenuCard(title = "Perfil", subtitle = "Información de cuenta y usuario", onClick = onOpenProfile)
+            DashboardMenuCard(title = "Ajustes", subtitle = "Configuración de la casa y conexión", onClick = onOpenSettings)
+            DashboardMenuCard(title = "Estado del sistema", subtitle = "Conexión con backend y ESP32", onClick = onOpenSystemStatus)
+            DashboardMenuCard(title = "Acerca de", subtitle = "Información de la versión y desarrolladores", onClick = onOpenAbout)
         }
     }
 }

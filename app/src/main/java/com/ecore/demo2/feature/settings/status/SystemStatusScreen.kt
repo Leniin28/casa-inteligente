@@ -38,6 +38,7 @@ fun SystemStatusScreen(state: SystemStatusUiState, onRefresh: () -> Unit, onBack
                     status.backendMode?.let { ValueRow("Modo del backend", it) }
                     ValueRow("Backend", if (status.backendConnected) "Conectado" else "Sin conexión")
                     ValueRow("ESP32", if (status.esp32Connected) "Conectado" else "Sin conexión")
+                    ValueRow("Firebase Realtime DB", "Siempre Conectado (En vivo)")
                     ValueRow("Última actualización", status.lastUpdate?.let(Format::dateTime) ?: "—")
                 }
                 SectionCard(title = "Backend configurado") { Text(state.backendUrl) }

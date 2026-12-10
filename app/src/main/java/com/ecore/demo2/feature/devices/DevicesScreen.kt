@@ -12,6 +12,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -57,20 +59,34 @@ fun DevicesScreen(state: DevicesUiState, onRefresh: () -> Unit, onBack: () -> Un
                 item {
                     SectionCard {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Resumen de dispositivos", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Resumen de dispositivos",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF0F172A),
+                                ),
+                            )
                             Text(
                                 text = "Activos: $activeCount de ${devices.size} detectados",
                                 style = MaterialTheme.typography.bodyMedium,
+                                color = Color(0xFF475569),
                             )
                             Text(
                                 text = "Consumo estimado actual: ${Format.watts(totalPower)}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = Color(0xFF16A34A),
+                                fontWeight = FontWeight.Bold,
                             )
                         }
                     }
                 }
-                items(devices, key = { it.id }) { device -> DeviceItem(device) }
+                items(devices, key = { it.id }) { device ->
+                    DeviceItem(
+                        device = device,
+                        liveVoltage = state.liveVoltage,
+                        liveWaterPercent = state.liveWaterPercent,
+                    )
+                }
             }
         }
     }

@@ -19,7 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AppViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     /** null mientras se lee DataStore (se muestra el Splash). */
@@ -35,7 +35,13 @@ class AppViewModel @Inject constructor(
     val dataSource: StateFlow<DataSourceType?> = settingsRepository.settings
         .map { it.dataSource }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
+    val termsAccepted: StateFlow<Boolean?> = settingsRepository.termsAccepted
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    fun acceptTerms() {
+        viewModelScope.launch {
+            settingsRepository.setTermsAccepted(true)
+        }
+    }
     init {
         viewModelScope.launch {
             if (authRepository.session.first() != null) authRepository.validateSession()

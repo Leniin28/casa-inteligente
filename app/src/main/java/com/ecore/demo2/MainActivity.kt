@@ -46,14 +46,18 @@ class MainActivity : ComponentActivity() {
 
             val themeMode by appViewModel.themeMode.collectAsStateWithLifecycle()
             val isLoggedIn by appViewModel.isLoggedIn.collectAsStateWithLifecycle()
+            val termsAccepted by appViewModel.termsAccepted.collectAsStateWithLifecycle()
             val dataSource by appViewModel.dataSource.collectAsStateWithLifecycle()
 
             SmartHomeTheme(themeMode = themeMode) {
 
                 LocalNetworkPermissionEffect(dataSource)
 
-                SmartHomeApp(isLoggedIn = isLoggedIn)
-
+                SmartHomeApp(
+                    isLoggedIn = isLoggedIn,
+                    termsAccepted = termsAccepted,
+                    onAcceptTerms = appViewModel::acceptTerms
+                )
             }
         }
     }

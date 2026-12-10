@@ -30,7 +30,11 @@ import com.ecore.demo2.feature.auth.terms.TermsScreen
 
 /** Grafo de navegación completo. Las pantallas solo reciben lambdas, nunca el NavController. */
 @Composable
-fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+fun AppNavHost(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    onAcceptTerms: () -> Unit
+) {
     val back: () -> Unit = { navController.popBackStack() }
 
     NavHost(navController = navController, startDestination = Routes.Splash, modifier = modifier) {
@@ -40,6 +44,8 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
         composable<Routes.Terms> {
             TermsScreen(
                 onContinue = {
+                    onAcceptTerms()
+
                     navController.navigate(Routes.Login) {
                         popUpTo<Routes.Terms> {
                             inclusive = true

@@ -96,9 +96,9 @@ private fun WaterContent(
     onOpenHome: () -> Unit,
     onOpenElectricity: () -> Unit,
 ) {
-    val todayLitersText = Format.liters(reading.litersToday)
-    val exampleGoalLiters = 500.0
-    val progress: Float = (reading.litersToday / exampleGoalLiters).toFloat().coerceIn(0f, 1f)
+    val clampedPercent = reading.litersToday.coerceIn(0.0, 100.0)
+    val waterPercentText = "${Format.number(clampedPercent, 1)} %"
+    val progress: Float = (clampedPercent / 100.0).toFloat().coerceIn(0f, 1f)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -123,16 +123,16 @@ private fun WaterContent(
 
         item {
             BudgetArcCard(
-                title = "Consumo de agua (Ejemplo de meta)",
-                consumedText = todayLitersText,
-                budgetSubtitle = "de ${Format.liters(exampleGoalLiters)} de referencia",
+                title = "Nivel de agua (Firebase en vivo)",
+                consumedText = waterPercentText,
+                budgetSubtitle = "de 100% de capacidad total",
                 progressFraction = progress,
                 primaryArcColor = Color(0xFF1565C0),
                 secondaryArcColor = Color(0xFF29B6F6),
                 legendItems = listOf(
-                    ArcLegendItem("Hoy", todayLitersText, Color(0xFF1565C0)),
+                    ArcLegendItem("Nivel", waterPercentText, Color(0xFF1565C0)),
                     ArcLegendItem("Caudal", Format.flow(reading.flowLitersPerMinute), Color(0xFF0284C7)),
-                    ArcLegendItem("Referencia", "Ejemplo", Color(0xFFE2E8F0)),
+                    ArcLegendItem("Límite", "100%", Color(0xFFE2E8F0)),
                 ),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -150,8 +150,8 @@ private fun WaterContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     WaterMetricTile(
-                        label = "HOY",
-                        value = todayLitersText,
+                        label = "NIVEL DE AGUA",
+                        value = waterPercentText,
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF1976D2),
                         modifier = Modifier.weight(1f),
@@ -170,17 +170,17 @@ private fun WaterContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     WaterMetricTile(
-                        label = "MES ANTERIOR (EJEMPLO)",
-                        value = "22 m³",
+                        label = "ESTADO TANQUE",
+                        value = if (clampedPercent > 20.0) "Óptimo" else "Bajo nivel",
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF8E24AA),
                         modifier = Modifier.weight(1f),
                     )
                     WaterMetricTile(
-                        label = "AHORRO AGUA (EJEMPLO)",
-                        value = "18%",
-                        containerColor = Color(0xFFE9FBF0),
-                        accentColor = Color(0xFF16A34A),
+                        label = "ACTUALIZACIÓN",
+                        value = Format.time(reading.timestamp),
+                        containerColor = Color(0xFFEBF5FF),
+                        accentColor = Color(0xFF0284C7),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -194,23 +194,19 @@ private fun WaterContent(
                     .padding(horizontal = 16.dp)
                     .clickable(onClick = onOpenHistory),
                 shape = RoundedCornerShape(16.dp),
-                color = Color(0xFFEFF8FF),
+                color = Color(0xFFEBF5FF),
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = if (reading.flowLitersPerMinute > 0.0) {
-                            "Historial · Hay consumo de agua ahora mismo (${Format.flow(reading.flowLitersPerMinute)})"
-                        } else {
-                            "Historial · Sin consumo en este momento"
-                        },
+                        text = "Historial de Agua · Nivel: $waterPercentText · Caudal: ${Format.flow(reading.flowLitersPerMinute)}",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = Color(0xFF0F172A),
                     )
                     Text(
-                        text = "Hoy: $todayLitersText · Actualizado ${Format.time(reading.timestamp)}",
+                        text = "Actualizado ${Format.time(reading.timestamp)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF475569),
                     )

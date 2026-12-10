@@ -123,16 +123,16 @@ private fun ElectricityContent(
 
         item {
             BudgetArcCard(
-                title = "Consumo de luz (Ejemplo de meta)",
+                title = "Consumo de luz (Firebase en vivo)",
                 consumedText = todayKwhText,
-                budgetSubtitle = "de ${Format.kwh(exampleGoalKwh)} de referencia",
+                budgetSubtitle = "Voltaje actual: ${Format.volts(reading.voltage)}",
                 progressFraction = progress,
                 primaryArcColor = Color(0xFF168A4B),
                 secondaryArcColor = Color(0xFF4ADE80),
                 legendItems = listOf(
                     ArcLegendItem("Hoy", todayKwhText, Color(0xFF16A34A)),
+                    ArcLegendItem("Voltaje", Format.volts(reading.voltage), Color(0xFF2563EB)),
                     ArcLegendItem("Potencia", Format.watts(reading.power), Color(0xFFF59E0B)),
-                    ArcLegendItem("Referencia", "Ejemplo", Color(0xFFE2E8F0)),
                 ),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -170,15 +170,15 @@ private fun ElectricityContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     ElectricityMetricTile(
-                        label = "COSTO KWH (EJEMPLO)",
-                        value = "$2.32",
+                        label = "VOLTAJE (FIREBASE)",
+                        value = Format.volts(reading.voltage),
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFF0D9488),
                         modifier = Modifier.weight(1f),
                     )
                     ElectricityMetricTile(
-                        label = "PICO DE USO (EJEMPLO)",
-                        value = "19:00h",
+                        label = "CORRIENTE",
+                        value = Format.amps(reading.current),
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFFEA580C),
                         modifier = Modifier.weight(1f),
@@ -201,7 +201,7 @@ private fun ElectricityContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Historial · ${Format.watts(reading.power)} (${Format.volts(reading.voltage)} ·${Format.amps(reading.current)})",
+                        text = "Historial · ${Format.watts(reading.power)} (${Format.volts(reading.voltage)} · ${Format.amps(reading.current)})",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = Color(0xFF0F172A),
                     )

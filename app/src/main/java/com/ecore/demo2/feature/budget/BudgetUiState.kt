@@ -2,6 +2,7 @@ package com.ecore.demo2.feature.budget
 
 import com.ecore.demo2.core.model.Budget
 import com.ecore.demo2.core.ui.LoadState
+import com.ecore.demo2.core.ui.UiText
 
 data class BudgetUiState(
     val budgets: LoadState<List<Budget>> = LoadState.Loading,
@@ -9,5 +10,5 @@ data class BudgetUiState(
     val editingId: String? = null,
     val limitInput: String = "",
     val isSaving: Boolean = false,
-    val editError: String? = null,
+    val editError: UiText? = null,
 )

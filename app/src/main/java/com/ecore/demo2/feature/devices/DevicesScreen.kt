@@ -13,11 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
 import com.ecore.demo2.core.model.DeviceStatus
 import com.ecore.demo2.core.ui.LoadState
 import com.ecore.demo2.core.ui.components.LoadStateContent
@@ -39,15 +41,15 @@ fun DevicesRoute(onBack: () -> Unit, viewModel: DevicesViewModel = hiltViewModel
 @Composable
 fun DevicesScreen(state: DevicesUiState, onRefresh: () -> Unit, onBack: () -> Unit) {
     ScreenScaffold(
-        title = "Dispositivos",
+        title = stringResource(R.string.devices),
         onBack = onBack,
-        actions = { TextButton(onClick = onRefresh) { Text("Actualizar") } },
+        actions = { TextButton(onClick = onRefresh) { Text(stringResource(R.string.refresh)) } },
     ) { padding ->
         LoadStateContent(
             state = state.devices,
             onRetry = onRefresh,
             modifier = Modifier.padding(padding),
-            emptyMessage = "Todavía no se ha detectado ningún dispositivo.",
+            emptyMessage = stringResource(R.string.no_devices),
         ) { devices ->
             val activeCount = devices.count { it.status != DeviceStatus.INACTIVE }
             val totalPower = devices.sumOf { if (it.status != DeviceStatus.INACTIVE) it.estimatedPowerWatts else 0.0 }
@@ -60,19 +62,19 @@ fun DevicesScreen(state: DevicesUiState, onRefresh: () -> Unit, onBack: () -> Un
                     SectionCard {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                "Resumen de dispositivos",
+                                stringResource(R.string.device_summary),
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF0F172A),
                                 ),
                             )
                             Text(
-                                text = "Activos: $activeCount de ${devices.size} detectados",
+                                text = stringResource(R.string.active_device_count, activeCount, devices.size),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color(0xFF475569),
                             )
                             Text(
-                                text = "Consumo estimado actual: ${Format.watts(totalPower)}",
+                                text = stringResource(R.string.estimated_current_usage, Format.watts(totalPower)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color(0xFF16A34A),
                                 fontWeight = FontWeight.Bold,

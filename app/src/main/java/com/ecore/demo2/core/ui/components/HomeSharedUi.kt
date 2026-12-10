@@ -30,10 +30,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ecore.demo2.R
 
 enum class HomeTab {
     PRINCIPAL,
@@ -78,12 +80,12 @@ fun SmartHomeHeroHeader(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Buenos días",
+                        text = stringResource(R.string.good_morning),
                         color = Color.White.copy(alpha = 0.9f),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
-                        text = userName.ifBlank { "Laura Méndez" },
+                        text = userName.ifBlank { stringResource(R.string.my_home) },
                         color = Color.White,
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                         maxLines = 1,
@@ -131,19 +133,19 @@ fun SmartHomeHeroHeader(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 HomePillButton(
-                    text = "PRINCIPAL",
+                    text = stringResource(R.string.tab_main),
                     selected = activeTab == HomeTab.PRINCIPAL,
                     onClick = { onSelectTab(HomeTab.PRINCIPAL) },
                     modifier = Modifier.weight(1f),
                 )
                 HomePillButton(
-                    text = "AGUA",
+                    text = stringResource(R.string.tab_water),
                     selected = activeTab == HomeTab.AGUA,
                     onClick = { onSelectTab(HomeTab.AGUA) },
                     modifier = Modifier.weight(1f),
                 )
                 HomePillButton(
-                    text = "LUZ",
+                    text = stringResource(R.string.tab_electricity),
                     selected = activeTab == HomeTab.LUZ,
                     onClick = { onSelectTab(HomeTab.LUZ) },
                     modifier = Modifier.weight(1f),
@@ -200,7 +202,7 @@ fun BudgetArcCard(
     legendItems: List<ArcLegendItem>,
     modifier: Modifier = Modifier,
     minLabel: String = "0",
-    maxLabel: String = "máx",
+    maxLabel: String = stringResource(R.string.maximum_short),
 ) {
     val clampedProgress = progressFraction.coerceIn(0f, 1f)
 
@@ -268,7 +270,7 @@ fun BudgetArcCard(
                         color = Color(0xFF0F172A),
                     )
                     Text(
-                        text = "consumido",
+                        text = stringResource(R.string.consumed),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF64748B),
                     )

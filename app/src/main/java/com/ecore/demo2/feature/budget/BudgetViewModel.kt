@@ -2,9 +2,11 @@ package com.ecore.demo2.feature.budget
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ecore.demo2.R
 import com.ecore.demo2.core.model.Budget
 import com.ecore.demo2.core.repository.SmartHomeRepository
 import com.ecore.demo2.core.ui.LoadState
+import com.ecore.demo2.core.ui.UiText
 import com.ecore.demo2.core.ui.dataOrNull
 import com.ecore.demo2.core.ui.loadCatching
 import com.ecore.demo2.core.util.toUserMessage
@@ -51,7 +53,7 @@ class BudgetViewModel @Inject constructor(
         val budget = state.budgets.dataOrNull?.firstOrNull { it.id == state.editingId } ?: return
         val newLimit = state.limitInput.replace(',', '.').toDoubleOrNull()
         if (newLimit == null || newLimit <= 0) {
-            _uiState.update { it.copy(editError = "Introduce un límite mayor que 0.") }
+            _uiState.update { it.copy(editError = UiText.Resource(R.string.invalid_budget_limit)) }
             return
         }
 

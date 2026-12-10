@@ -13,9 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ecore.demo2.R
 import com.ecore.demo2.core.ui.LoadState
+import com.ecore.demo2.core.ui.asString
 
 // Vistas genéricas de estado. El equipo de diseño puede cambiar su aspecto aquí
 // y se aplicará a todas las pantallas a la vez.
@@ -36,7 +39,7 @@ fun ErrorView(message: String, onRetry: (() -> Unit)?, modifier: Modifier = Modi
     ) {
         Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         if (onRetry != null) {
-            Button(onClick = onRetry, modifier = Modifier.padding(top = 16.dp)) { Text("Reintentar") }
+            Button(onClick = onRetry, modifier = Modifier.padding(top = 16.dp)) { Text(stringResource(R.string.retry)) }
         }
     }
 }
@@ -52,7 +55,7 @@ fun EmptyView(message: String, modifier: Modifier = Modifier) {
 @Composable
 fun CachedDataNotice(modifier: Modifier = Modifier) {
     Text(
-        text = "Sin conexión: mostrando los últimos datos guardados.",
+        text = stringResource(R.string.cached_data),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -65,13 +68,13 @@ fun <T> LoadStateContent(
     state: LoadState<T>,
     onRetry: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    emptyMessage: String = "No hay datos todavía.",
+    emptyMessage: String = stringResource(R.string.no_data),
     content: @Composable (T) -> Unit,
 ) {
     when (state) {
         LoadState.Loading -> LoadingView(modifier)
         LoadState.Empty -> EmptyView(emptyMessage, modifier)
-        is LoadState.Error -> ErrorView(state.message, onRetry, modifier)
+        is LoadState.Error -> ErrorView(state.message.asString(), onRetry, modifier)
         is LoadState.Success -> Column(modifier.fillMaxSize()) {
             if (state.fromCache) CachedDataNotice()
             content(state.data)

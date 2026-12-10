@@ -11,10 +11,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
 import com.ecore.demo2.core.model.Budget
 import com.ecore.demo2.core.ui.LoadState
 import com.ecore.demo2.core.ui.components.LoadStateContent
@@ -50,15 +52,15 @@ fun BudgetScreen(
     onBack: () -> Unit,
 ) {
     ScreenScaffold(
-        title = "Presupuestos",
+        title = stringResource(R.string.budgets),
         onBack = onBack,
-        actions = { TextButton(onClick = onRefresh) { Text("Actualizar") } },
+        actions = { TextButton(onClick = onRefresh) { Text(stringResource(R.string.refresh)) } },
     ) { padding ->
         LoadStateContent(
             state = state.budgets,
             onRetry = onRefresh,
             modifier = Modifier.padding(padding).imePadding(),
-            emptyMessage = "No hay presupuestos configurados.",
+            emptyMessage = stringResource(R.string.no_budgets),
         ) { budgets ->
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),

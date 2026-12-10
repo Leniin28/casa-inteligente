@@ -21,12 +21,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
 import com.ecore.demo2.core.model.AssistantMessage
 import com.ecore.demo2.core.model.MessageRole
+import com.ecore.demo2.core.ui.asString
 import com.ecore.demo2.core.ui.components.ScreenScaffold
 import com.ecore.demo2.core.ui.preview.PreviewData
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
@@ -65,9 +68,9 @@ fun AssistantScreen(
     }
 
     ScreenScaffold(
-        title = "Asistente IA",
+        title = stringResource(R.string.assistant_title),
         onBack = onBack,
-        actions = { TextButton(onClick = onClear) { Text("Limpiar") } },
+        actions = { TextButton(onClick = onClear) { Text(stringResource(R.string.clear_chat)) } },
     )  { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             LazyColumn(
@@ -79,9 +82,9 @@ fun AssistantScreen(
                 items(state.messages, key = { it.id }) { message -> MessageItem(message) }
             }
 
-            if (state.isSending) Text("El asistente está escribiendo...", Modifier.padding(horizontal = 16.dp))
+            if (state.isSending) Text(stringResource(R.string.assistant_typing), Modifier.padding(horizontal = 16.dp))
             state.error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(it.asString(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
             }
 
             Row(
@@ -92,10 +95,10 @@ fun AssistantScreen(
                 OutlinedTextField(
                     value = state.input,
                     onValueChange = onInputChange,
-                    placeholder = { Text("Escribe una pregunta") },
+                    placeholder = { Text(stringResource(R.string.ask_question)) },
                     modifier = Modifier.weight(1f),
                 )
-                Button(onClick = onSend, enabled = state.canSend) { Text("Enviar") }
+                Button(onClick = onSend, enabled = state.canSend) { Text(stringResource(R.string.send)) }
             }
         }
     }
@@ -121,10 +124,10 @@ private fun MessageItem(message: AssistantMessage) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = if (isFromUser) "Tú" else "Asistente",
+                    text = if (isFromUser) stringResource(R.string.chat_you) else stringResource(R.string.chat_assistant),
                     style = MaterialTheme.typography.labelMedium,
                 )
-                Text(text = message.text)
+                Text(text = if (message.id == "welcome") stringResource(R.string.assistant_welcome) else message.text)
             }
         }
     }

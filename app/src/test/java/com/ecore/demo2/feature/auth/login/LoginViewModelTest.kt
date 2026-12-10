@@ -1,11 +1,13 @@
 package com.ecore.demo2.feature.auth.login
 
+import com.ecore.demo2.R
+import com.ecore.demo2.core.ui.UiText
 import com.ecore.demo2.core.util.AppException
+import com.ecore.demo2.core.util.Validators
 import com.ecore.demo2.testutil.FakeAuthRepository
 import com.ecore.demo2.testutil.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -25,7 +27,7 @@ class LoginViewModelTest {
         viewModel.onPasswordChange("demo1234")
         viewModel.login()
 
-        assertNotNull(viewModel.uiState.value.error)
+        assertEquals(UiText.Resource(R.string.invalid_email), viewModel.uiState.value.error)
         assertEquals(0, authRepository.loginCalls)
     }
 
@@ -35,7 +37,10 @@ class LoginViewModelTest {
         viewModel.onPasswordChange("123")
         viewModel.login()
 
-        assertNotNull(viewModel.uiState.value.error)
+        assertEquals(
+            UiText.Resource(R.string.short_password, listOf(Validators.MIN_PASSWORD_LENGTH)),
+            viewModel.uiState.value.error,
+        )
         assertEquals(0, authRepository.loginCalls)
     }
 
@@ -59,7 +64,7 @@ class LoginViewModelTest {
         viewModel.onPasswordChange("demo1234")
         viewModel.login()
 
-        assertEquals("Email o contraseña incorrectos.", viewModel.uiState.value.error)
+        assertEquals(UiText.Literal("Email o contraseña incorrectos."), viewModel.uiState.value.error)
         assertFalse(viewModel.uiState.value.isLoading)
     }
 }

@@ -3,12 +3,14 @@ package com.ecore.demo2.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ecore.demo2.BuildConfig
+import com.ecore.demo2.R
 import com.ecore.demo2.core.datastore.SettingsRepository
 import com.ecore.demo2.core.model.DataSourceType
 import com.ecore.demo2.core.model.ThemeMode
 import com.ecore.demo2.core.repository.AssistantRepository
 import com.ecore.demo2.core.repository.AuthRepository
 import com.ecore.demo2.core.repository.SmartHomeRepository
+import com.ecore.demo2.core.ui.UiText
 import com.ecore.demo2.core.util.Validators
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,25 +81,25 @@ class SettingsViewModel @Inject constructor(
     fun saveHouseName() {
         val name = _uiState.value.houseNameInput.trim()
         if (name.isEmpty()) {
-            _uiState.update { it.copy(error = "El nombre no puede estar vacío.") }
+            _uiState.update { it.copy(error = UiText.Resource(R.string.empty_house_name)) }
             return
         }
         viewModelScope.launch {
             settingsRepository.setHouseName(name)
-            _uiState.update { it.copy(message = "Nombre guardado.", error = null) }
+            _uiState.update { it.copy(message = UiText.Resource(R.string.house_name_saved), error = null) }
         }
     }
 
     private fun saveUrl(input: String) {
         val url = Validators.normalizeBaseUrl(input)
         if (url == null) {
-            _uiState.update { it.copy(error = "URL no válida. Ejemplo: http://10.0.2.2:8000/", message = null) }
+            _uiState.update { it.copy(error = UiText.Resource(R.string.invalid_backend_url), message = null) }
             return
         }
         viewModelScope.launch {
             val changed = url != _uiState.value.settings?.backendUrl
             settingsRepository.setBackendUrl(url)
-            _uiState.update { it.copy(backendUrlInput = url, message = "URL guardada.", error = null) }
+            _uiState.update { it.copy(backendUrlInput = url, message = UiText.Resource(R.string.backend_url_saved), error = null) }
             // Con otro backend la sesión y la caché anteriores ya no son válidas.
             if (changed && _uiState.value.settings?.dataSource == DataSourceType.API) resetSessionData()
         }

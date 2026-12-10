@@ -2,7 +2,9 @@ package com.ecore.demo2.feature.auth.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ecore.demo2.R
 import com.ecore.demo2.core.repository.AuthRepository
+import com.ecore.demo2.core.ui.UiText
 import com.ecore.demo2.core.util.Validators
 import com.ecore.demo2.core.util.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,9 +33,9 @@ class LoginViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isLoading) return
         val validationError = when {
-            !Validators.isValidEmail(state.email) -> "Introduce un email válido."
+            !Validators.isValidEmail(state.email) -> UiText.Resource(R.string.invalid_email)
             !Validators.isValidPassword(state.password) ->
-                "La contraseña debe tener al menos ${Validators.MIN_PASSWORD_LENGTH} caracteres."
+                UiText.Resource(R.string.short_password, listOf(Validators.MIN_PASSWORD_LENGTH))
             else -> null
         }
         if (validationError != null) {

@@ -17,12 +17,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
+import com.ecore.demo2.core.ui.asString
 import com.ecore.demo2.core.ui.components.ScreenScaffold
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 
@@ -50,7 +53,7 @@ fun RegisterScreen(
     onRegister: () -> Unit,
     onBack: () -> Unit,
 ) {
-    ScreenScaffold(title = "Crear cuenta", onBack = onBack) { padding ->
+    ScreenScaffold(title = stringResource(R.string.create_account), onBack = onBack) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -61,30 +64,30 @@ fun RegisterScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             OutlinedTextField(
-                value = state.name, onValueChange = onNameChange, label = { Text("Nombre") },
+                value = state.name, onValueChange = onNameChange, label = { Text(stringResource(R.string.name)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
-                value = state.email, onValueChange = onEmailChange, label = { Text("Email") },
+                value = state.email, onValueChange = onEmailChange, label = { Text(stringResource(R.string.email)) },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
-                value = state.password, onValueChange = onPasswordChange, label = { Text("Contraseña") },
+                value = state.password, onValueChange = onPasswordChange, label = { Text(stringResource(R.string.password)) },
                 singleLine = true, visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.confirmPassword, onValueChange = onConfirmPasswordChange,
-                label = { Text("Repite la contraseña") }, singleLine = true,
+                label = { Text(stringResource(R.string.repeat_password)) }, singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
             )
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.error?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
             Button(onClick = onRegister, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
-                if (state.isLoading) CircularProgressIndicator(Modifier.padding(2.dp)) else Text("Registrarme")
+                if (state.isLoading) CircularProgressIndicator(Modifier.padding(2.dp)) else Text(stringResource(R.string.register))
             }
         }
     }

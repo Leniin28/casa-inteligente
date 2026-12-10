@@ -10,6 +10,6 @@ data class AppSettings(
     val houseName: String = DEFAULT_HOUSE_NAME,
 ) {
     companion object {
-        const val DEFAULT_HOUSE_NAME = "Mi casa"
+        const val DEFAULT_HOUSE_NAME = ""
     }
 }

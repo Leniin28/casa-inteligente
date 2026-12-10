@@ -25,12 +25,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
 import com.ecore.demo2.core.model.Budget
 import com.ecore.demo2.core.model.DashboardSummary
 import com.ecore.demo2.core.model.ResourceType
@@ -42,7 +45,7 @@ import com.ecore.demo2.core.ui.components.HomeTab
 import com.ecore.demo2.core.ui.components.LoadStateContent
 import com.ecore.demo2.core.ui.components.SmartHomeHeroHeader
 import com.ecore.demo2.core.ui.format.Format
-import com.ecore.demo2.core.ui.format.label
+import com.ecore.demo2.core.ui.format.labelRes
 import com.ecore.demo2.core.ui.preview.PreviewData
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 
@@ -136,7 +139,7 @@ private fun DashboardContent(
 
         item {
             BudgetArcCard(
-                title = primaryBudget?.let { "Presupuesto · ${it.resourceType.label}" } ?: "Presupuesto por recurso",
+                title = primaryBudget?.let { stringResource(R.string.budget_for_resource, stringResource(it.resourceType.labelRes)) } ?: stringResource(R.string.budget_per_resource),
                 consumedText = formatBudgetUsage(primaryBudget),
                 budgetSubtitle = formatBudgetLimit(primaryBudget),
                 progressFraction = progress,
@@ -144,17 +147,17 @@ private fun DashboardContent(
                 secondaryArcColor = Color(0xFF1AA37A),
                 legendItems = listOf(
                     ArcLegendItem(
-                        label = "Luz",
+                        label = stringResource(R.string.power_short),
                         value = formatBudgetUsage(electricityBudget),
                         dotColor = Color(0xFFF59E0B),
                     ),
                     ArcLegendItem(
-                        label = "Agua",
+                        label = stringResource(R.string.water),
                         value = formatBudgetUsage(waterBudget),
                         dotColor = Color(0xFF2563EB),
                     ),
                     ArcLegendItem(
-                        label = "Alertas",
+                        label = stringResource(R.string.alerts),
                         value = summary.unreadAlerts.toString(),
                         dotColor = Color(0xFF16A34A),
                     ),
@@ -185,18 +188,18 @@ private fun DashboardContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 UtilityShortcutCard(
-                    title = "GASTO LUZ",
+                    title = stringResource(R.string.electricity_usage_upper),
                     valueText = Format.watts(summary.electricity.power),
-                    subtitle = "Hoy: ${Format.kwh(summary.electricity.energyTodayKwh)}",
+                    subtitle = stringResource(R.string.today_value, Format.kwh(summary.electricity.energyTodayKwh)),
                     backgroundColor = Color(0xFFFFF8E1),
                     accentColor = Color(0xFFF59E0B),
                     onClick = onOpenElectricity,
                     modifier = Modifier.weight(1f),
                 )
                 UtilityShortcutCard(
-                    title = "GASTO AGUA",
+                    title = stringResource(R.string.water_usage_upper),
                     valueText = Format.liters(summary.water.litersToday),
-                    subtitle = "Caudal: ${Format.flow(summary.water.flowLitersPerMinute)}",
+                    subtitle = stringResource(R.string.flow_value, Format.flow(summary.water.flowLitersPerMinute)),
                     backgroundColor = Color(0xFFEBF4FF),
                     accentColor = Color(0xFF2563EB),
                     onClick = onOpenWater,
@@ -207,14 +210,16 @@ private fun DashboardContent(
     }
 }
 
+@Composable
 private fun formatBudgetUsage(budget: Budget?): String {
-    if (budget == null) return "Sin dato"
+    if (budget == null) return stringResource(R.string.data_unavailable)
     return Format.usage(budget.currentUsage, budget.resourceType)
 }
 
+@Composable
 private fun formatBudgetLimit(budget: Budget?): String {
-    if (budget == null) return "Sin presupuesto disponible"
-    return "de ${Format.usage(budget.limit, budget.resourceType)} (${Format.percent(budget.usedFraction)})"
+    if (budget == null) return stringResource(R.string.no_budget_available)
+    return stringResource(R.string.budget_limit_progress, Format.usage(budget.limit, budget.resourceType), Format.percent(budget.usedFraction))
 }
 
 @Composable
@@ -236,13 +241,13 @@ private fun ResourceBudgetsCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Presupuestos por recurso",
+                text = stringResource(R.string.budgets_per_resource),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = Color(0xFF1E293B),
             )
             if (budgets.isEmpty()) {
                 Text(
-                    text = "Sin presupuestos en caché o registrados",
+                    text = stringResource(R.string.no_stored_budgets),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFF64748B),
                 )
@@ -254,7 +259,7 @@ private fun ResourceBudgetsCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = budget.resourceType.label,
+                            text = stringResource(budget.resourceType.labelRes),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF334155),
                         )
@@ -272,7 +277,7 @@ private fun ResourceBudgetsCard(
 
 @Composable
 private fun MonthlyHistoryExampleCard(modifier: Modifier = Modifier) {
-    val monthLabels = listOf("E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D")
+    val monthLabels = stringArrayResource(R.array.month_initials)
     val barFractions = listOf(0.55f, 0.62f, 0.44f, 0.52f, 0.76f, 0.58f, 0.64f, 0.60f, 0.72f, 0.56f, 0.48f, 0.54f)
     val highlightedIndex = 8
 
@@ -289,7 +294,7 @@ private fun MonthlyHistoryExampleCard(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Histórico anual",
+                    text = stringResource(R.string.annual_history),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = Color(0xFF1E293B),
                 )
@@ -298,7 +303,7 @@ private fun MonthlyHistoryExampleCard(modifier: Modifier = Modifier) {
                     color = Color(0xFFEFF6FF),
                 ) {
                     Text(
-                        text = "Ejemplo",
+                        text = stringResource(R.string.example_label),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF2563EB),
@@ -410,7 +415,7 @@ private fun UtilityShortcutCard(
 private fun DashboardScreenPreview() {
     SmartHomeTheme {
         DashboardScreen(
-            state = DashboardUiState("Mi casa", LoadState.Success(PreviewData.dashboard)),
+            state = DashboardUiState(summary = LoadState.Success(PreviewData.dashboard)),
             onRetry = {},
             onOpenElectricity = {},
             onOpenWater = {},

@@ -1,5 +1,6 @@
 package com.ecore.demo2.core.repository.demo
 
+import com.ecore.demo2.R
 import com.ecore.demo2.core.datastore.SessionStore
 import com.ecore.demo2.core.model.Alert
 import com.ecore.demo2.core.model.AssistantMessage
@@ -18,6 +19,7 @@ import com.ecore.demo2.core.model.SystemStatus
 import com.ecore.demo2.core.model.User
 import com.ecore.demo2.core.model.WaterReading
 import com.ecore.demo2.core.repository.SmartHomeDataSource
+import com.ecore.demo2.core.ui.UiText
 import com.ecore.demo2.core.util.AppException
 import com.ecore.demo2.core.util.Validators
 import kotlinx.coroutines.delay
@@ -60,7 +62,7 @@ class DemoSmartHomeDataSource @Inject constructor(
     override suspend fun login(email: String, password: String): AuthSession {
         simulateLatency()
         if (!Validators.isValidEmail(email) || !Validators.isValidPassword(password)) {
-            throw AppException("Email o contraseña incorrectos.")
+            throw AppException(UiText.Resource(R.string.invalid_credentials))
         }
         return demoSession(name = email.substringBefore('@').replaceFirstChar { it.uppercase() }, email = email)
     }
@@ -68,7 +70,7 @@ class DemoSmartHomeDataSource @Inject constructor(
     override suspend fun register(name: String, email: String, password: String): AuthSession {
         simulateLatency()
         if (name.isBlank() || !Validators.isValidEmail(email) || !Validators.isValidPassword(password)) {
-            throw AppException("Datos de registro no válidos.")
+            throw AppException(UiText.Resource(R.string.invalid_registration))
         }
         return demoSession(name = name, email = email)
     }
@@ -76,7 +78,7 @@ class DemoSmartHomeDataSource @Inject constructor(
     override suspend fun logout() = Unit
 
     override suspend fun currentUser(): User =
-        sessionStore.session.first()?.user ?: throw AppException("No hay sesión activa.")
+        sessionStore.session.first()?.user ?: throw AppException(UiText.Resource(R.string.no_active_session))
 
     override suspend fun requestPasswordReset(email: String) = simulateLatency()
 
@@ -126,7 +128,7 @@ class DemoSmartHomeDataSource @Inject constructor(
     }
 
     override suspend fun getDevice(id: String): Device =
-        getDevices().firstOrNull { it.id == id } ?: throw AppException("Dispositivo no encontrado.")
+        getDevices().firstOrNull { it.id == id } ?: throw AppException(UiText.Resource(R.string.device_not_found))
 
     override suspend fun getAlerts(): List<Alert> {
         simulateLatency()
@@ -143,7 +145,7 @@ class DemoSmartHomeDataSource @Inject constructor(
     }
 
     override suspend fun saveBudget(resourceType: ResourceType, limit: Double, id: String?): Budget {
-        if (limit <= 0) throw AppException("El límite debe ser mayor que 0.")
+        if (limit <= 0) throw AppException(UiText.Resource(R.string.positive_budget_limit))
         simulateLatency()
         budgetLimits.update { it + (resourceType to limit) }
         return simulator.budget(resourceType, limit, now())

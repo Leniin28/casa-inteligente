@@ -8,9 +8,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ecore.demo2.BuildConfig
+import com.ecore.demo2.R
 import com.ecore.demo2.core.ui.components.ScreenScaffold
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 
@@ -21,16 +23,15 @@ fun AboutRoute(onBack: () -> Unit) {
 
 @Composable
 fun AboutScreen(versionName: String, onBack: () -> Unit) {
-    ScreenScaffold(title = "Acerca de", onBack = onBack) { padding ->
+    ScreenScaffold(title = stringResource(R.string.about), onBack = onBack) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Casa Inteligente", style = MaterialTheme.typography.headlineSmall)
-            Text("Versión $versionName")
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.app_version, versionName))
             Text(
-                "Proyecto universitario para monitorizar el consumo de electricidad y agua de una casa " +
-                    "con ESP32, un backend local en una laptop e IA local.",
+                stringResource(R.string.about_description),
             )
         }
     }

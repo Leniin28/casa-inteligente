@@ -11,9 +11,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ecore.demo2.R
 import com.ecore.demo2.core.ui.components.ScreenScaffold
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 
@@ -25,15 +27,15 @@ fun DataMenuScreen(
     onOpenDevices: () -> Unit,
     onOpenHistory: () -> Unit,
 ) {
-    ScreenScaffold(title = "Datos y Monitoreo") { padding ->
+    ScreenScaffold(title = stringResource(R.string.monitoring)) { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            DashboardMenuCard(title = "Electricidad (Luz)", subtitle = "Voltaje, potencia y consumo en vivo", onClick = onOpenElectricity)
-            DashboardMenuCard(title = "Agua", subtitle = "Nivel de agua en porcentaje y caudal", onClick = onOpenWater)
-            DashboardMenuCard(title = "Dispositivos", subtitle = "Luces LED y bomba de agua en tiempo real", onClick = onOpenDevices)
-            DashboardMenuCard(title = "Historial", subtitle = "Registros y métricas anteriores", onClick = onOpenHistory)
+            DashboardMenuCard(title = stringResource(R.string.electricity_menu), subtitle = stringResource(R.string.electricity_menu_description), onClick = onOpenElectricity)
+            DashboardMenuCard(title = stringResource(R.string.water), subtitle = stringResource(R.string.water_menu_description), onClick = onOpenWater)
+            DashboardMenuCard(title = stringResource(R.string.devices), subtitle = stringResource(R.string.devices_menu_description), onClick = onOpenDevices)
+            DashboardMenuCard(title = stringResource(R.string.history), subtitle = stringResource(R.string.history_menu_description), onClick = onOpenHistory)
         }
     }
 }

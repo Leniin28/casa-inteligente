@@ -20,12 +20,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
+import com.ecore.demo2.core.ui.asString
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 
 // ---- Conexión con el ViewModel (normalmente no hace falta tocarla) ----
@@ -72,13 +75,13 @@ fun LoginScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Casa Inteligente", style = MaterialTheme.typography.headlineMedium)
-            Text("Inicia sesión")
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.sign_in_heading))
 
             OutlinedTextField(
                 value = state.email,
                 onValueChange = onEmailChange,
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.email)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
@@ -86,24 +89,24 @@ fun LoginScreen(
             OutlinedTextField(
                 value = state.password,
                 onValueChange = onPasswordChange,
-                label = { Text("Contraseña") },
+                label = { Text(stringResource(R.string.password)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.error?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
 
             Button(onClick = onLogin, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
-                if (state.isLoading) CircularProgressIndicator(Modifier.padding(2.dp)) else Text("Entrar")
+                if (state.isLoading) CircularProgressIndicator(Modifier.padding(2.dp)) else Text(stringResource(R.string.sign_in))
             }
-            TextButton(onClick = onRegister) { Text("Crear cuenta") }
-            TextButton(onClick = onForgotPassword) { Text("¿Olvidaste tu contraseña?") }
-            TextButton(onClick = onOpenSettings) { Text("Configurar servidor / modo demo") }
+            TextButton(onClick = onRegister) { Text(stringResource(R.string.create_account)) }
+            TextButton(onClick = onForgotPassword) { Text(stringResource(R.string.forgot_password)) }
+            TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.configure_server_demo)) }
 
             Text(
-                "Cuenta de prueba: demo@casa.local / demo1234",
+                stringResource(R.string.demo_account),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

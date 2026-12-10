@@ -21,12 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
 import com.ecore.demo2.core.model.ElectricalReading
 import com.ecore.demo2.core.ui.LoadState
 import com.ecore.demo2.core.ui.components.ArcLegendItem
@@ -107,7 +109,7 @@ private fun ElectricityContent(
     ) {
         item {
             SmartHomeHeroHeader(
-                userName = "Mi casa",
+                userName = stringResource(R.string.my_home),
                 activeTab = HomeTab.LUZ,
                 unreadAlerts = 0,
                 onSelectTab = { tab ->
@@ -123,16 +125,16 @@ private fun ElectricityContent(
 
         item {
             BudgetArcCard(
-                title = "Consumo de luz (Firebase en vivo)",
+                title = stringResource(R.string.live_firebase_electricity),
                 consumedText = todayKwhText,
-                budgetSubtitle = "Voltaje actual: ${Format.volts(reading.voltage)}",
+                budgetSubtitle = stringResource(R.string.current_voltage, Format.volts(reading.voltage)),
                 progressFraction = progress,
                 primaryArcColor = Color(0xFF168A4B),
                 secondaryArcColor = Color(0xFF4ADE80),
                 legendItems = listOf(
-                    ArcLegendItem("Hoy", todayKwhText, Color(0xFF16A34A)),
-                    ArcLegendItem("Voltaje", Format.volts(reading.voltage), Color(0xFF2563EB)),
-                    ArcLegendItem("Potencia", Format.watts(reading.power), Color(0xFFF59E0B)),
+                    ArcLegendItem(stringResource(R.string.today), todayKwhText, Color(0xFF16A34A)),
+                    ArcLegendItem(stringResource(R.string.voltage), Format.volts(reading.voltage), Color(0xFF2563EB)),
+                    ArcLegendItem(stringResource(R.string.power), Format.watts(reading.power), Color(0xFFF59E0B)),
                 ),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -150,14 +152,14 @@ private fun ElectricityContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     ElectricityMetricTile(
-                        label = "HOY",
+                        label = stringResource(R.string.today_upper),
                         value = todayKwhText,
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFF16A34A),
                         modifier = Modifier.weight(1f),
                     )
                     ElectricityMetricTile(
-                        label = "POTENCIA",
+                        label = stringResource(R.string.power_upper),
                         value = Format.watts(reading.power),
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFF2563EB),
@@ -170,14 +172,14 @@ private fun ElectricityContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     ElectricityMetricTile(
-                        label = "VOLTAJE (FIREBASE)",
+                        label = stringResource(R.string.firebase_voltage_upper),
                         value = Format.volts(reading.voltage),
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFF0D9488),
                         modifier = Modifier.weight(1f),
                     )
                     ElectricityMetricTile(
-                        label = "CORRIENTE",
+                        label = stringResource(R.string.current_upper),
                         value = Format.amps(reading.current),
                         containerColor = Color(0xFFECFDF3),
                         accentColor = Color(0xFFEA580C),
@@ -201,12 +203,12 @@ private fun ElectricityContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Historial · ${Format.watts(reading.power)} (${Format.volts(reading.voltage)} · ${Format.amps(reading.current)})",
+                        text = stringResource(R.string.electricity_history_summary, Format.watts(reading.power), Format.volts(reading.voltage), Format.amps(reading.current)),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = Color(0xFF0F172A),
                     )
                     Text(
-                        text = "Hoy: $todayKwhText · Actualizado ${Format.time(reading.timestamp)}",
+                        text = stringResource(R.string.today_updated, todayKwhText, Format.time(reading.timestamp)),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF475569),
                     )

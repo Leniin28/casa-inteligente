@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ecore.demo2.R
 import com.ecore.demo2.core.ui.components.ScreenScaffold
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 
@@ -19,16 +21,16 @@ fun MoreMenuScreen(
     onOpenSystemStatus: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
-    ScreenScaffold(title = "Más Opciones") { padding ->
+    ScreenScaffold(title = stringResource(R.string.more_options)) { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            DashboardMenuCard(title = "Presupuestos", subtitle = "Límites de consumo para luz y agua", onClick = onOpenBudgets)
-            DashboardMenuCard(title = "Perfil", subtitle = "Información de cuenta y usuario", onClick = onOpenProfile)
-            DashboardMenuCard(title = "Ajustes", subtitle = "Configuración de la casa y conexión", onClick = onOpenSettings)
-            DashboardMenuCard(title = "Estado del sistema", subtitle = "Conexión con backend y ESP32", onClick = onOpenSystemStatus)
-            DashboardMenuCard(title = "Acerca de", subtitle = "Información de la versión y desarrolladores", onClick = onOpenAbout)
+            DashboardMenuCard(title = stringResource(R.string.budgets), subtitle = stringResource(R.string.budgets_menu_description), onClick = onOpenBudgets)
+            DashboardMenuCard(title = stringResource(R.string.profile), subtitle = stringResource(R.string.profile_menu_description), onClick = onOpenProfile)
+            DashboardMenuCard(title = stringResource(R.string.settings), subtitle = stringResource(R.string.settings_menu_description), onClick = onOpenSettings)
+            DashboardMenuCard(title = stringResource(R.string.system_status), subtitle = stringResource(R.string.status_menu_description), onClick = onOpenSystemStatus)
+            DashboardMenuCard(title = stringResource(R.string.about), subtitle = stringResource(R.string.about_menu_description), onClick = onOpenAbout)
         }
     }
 }

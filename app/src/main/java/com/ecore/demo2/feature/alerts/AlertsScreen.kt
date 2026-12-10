@@ -19,11 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
 import com.ecore.demo2.core.ui.LoadState
+import com.ecore.demo2.core.ui.asString
 import com.ecore.demo2.core.ui.components.LoadStateContent
 import com.ecore.demo2.core.ui.components.ScreenScaffold
 import com.ecore.demo2.core.ui.components.SectionCard
@@ -44,14 +47,14 @@ fun AlertsScreen(state: AlertsUiState, onRefresh: () -> Unit, onMarkAsRead: (Str
     var showOnlyUnread by remember { mutableStateOf(false) }
 
     ScreenScaffold(
-        title = "Alertas",
-        actions = { TextButton(onClick = onRefresh) { Text("Actualizar") } },
+        title = stringResource(R.string.alerts),
+        actions = { TextButton(onClick = onRefresh) { Text(stringResource(R.string.refresh)) } },
     ) { padding ->
         LoadStateContent(
             state = state.alerts,
             onRetry = onRefresh,
             modifier = Modifier.padding(padding),
-            emptyMessage = "No hay alertas. Todo en orden.",
+            emptyMessage = stringResource(R.string.no_alerts),
         ) { alerts ->
             val filteredAlerts = if (showOnlyUnread) alerts.filter { !it.read } else alerts
 
@@ -68,7 +71,7 @@ fun AlertsScreen(state: AlertsUiState, onRefresh: () -> Unit, onMarkAsRead: (Str
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "Sin leer: ${state.unreadCount}",
+                                    text = stringResource(R.string.unread_count, state.unreadCount),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = if (state.unreadCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                                 )
@@ -80,12 +83,12 @@ fun AlertsScreen(state: AlertsUiState, onRefresh: () -> Unit, onMarkAsRead: (Str
                                 FilterChip(
                                     selected = !showOnlyUnread,
                                     onClick = { showOnlyUnread = false },
-                                    label = { Text("Todas (${alerts.size})") },
+                                    label = { Text(stringResource(R.string.all_count, alerts.size)) },
                                 )
                                 FilterChip(
                                     selected = showOnlyUnread,
                                     onClick = { showOnlyUnread = true },
-                                    label = { Text("Sin leer (${state.unreadCount})") },
+                                    label = { Text(stringResource(R.string.filter_unread_count, state.unreadCount)) },
                                 )
                             }
                         }
@@ -93,13 +96,13 @@ fun AlertsScreen(state: AlertsUiState, onRefresh: () -> Unit, onMarkAsRead: (Str
                 }
 
                 state.actionError?.let { error ->
-                    item { Text(error, color = MaterialTheme.colorScheme.error) }
+                    item { Text(error.asString(), color = MaterialTheme.colorScheme.error) }
                 }
 
                 if (filteredAlerts.isEmpty()) {
                     item {
                         Text(
-                            text = "No hay alertas que mostrar con este filtro.",
+                            text = stringResource(R.string.no_filtered_alerts),
                             modifier = Modifier.padding(vertical = 24.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.outline,

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecore.demo2.R
@@ -44,7 +45,7 @@ fun ScreenScaffold(
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Volver", tint = MaterialTheme.colorScheme.onBackground)
+                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back), tint = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 },

@@ -2,7 +2,9 @@ package com.ecore.demo2.feature.auth.forgot
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ecore.demo2.R
 import com.ecore.demo2.core.repository.AuthRepository
+import com.ecore.demo2.core.ui.UiText
 import com.ecore.demo2.core.util.Validators
 import com.ecore.demo2.core.util.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,7 +30,7 @@ class ForgotPasswordViewModel @Inject constructor(
     fun submit() {
         val email = _uiState.value.email
         if (!Validators.isValidEmail(email)) {
-            _uiState.update { it.copy(error = "Introduce un email válido.") }
+            _uiState.update { it.copy(error = UiText.Resource(R.string.invalid_email)) }
             return
         }
         viewModelScope.launch {

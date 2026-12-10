@@ -12,10 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
+import com.ecore.demo2.core.ui.asString
 import com.ecore.demo2.core.ui.components.ScreenScaffold
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
 
@@ -32,7 +35,7 @@ fun HouseSettingsScreen(
     onSave: () -> Unit,
     onBack: () -> Unit,
 ) {
-    ScreenScaffold(title = "Configuración de casa", onBack = onBack) { padding ->
+    ScreenScaffold(title = stringResource(R.string.house_settings), onBack = onBack) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -40,13 +43,14 @@ fun HouseSettingsScreen(
             OutlinedTextField(
                 value = state.houseNameInput,
                 onValueChange = onHouseNameChange,
-                label = { Text("Nombre de la casa") },
+                label = { Text(stringResource(R.string.house_name)) },
+                placeholder = { Text(stringResource(R.string.my_home)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = onSave) { Text("Guardar") }
-            state.message?.let { Text(it) }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            Button(onClick = onSave) { Text(stringResource(R.string.save)) }
+            state.message?.let { Text(it.asString()) }
+            state.error?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
         }
     }
 }
@@ -54,5 +58,5 @@ fun HouseSettingsScreen(
 @Preview(showBackground = true)
 @Composable
 private fun HouseSettingsScreenPreview() {
-    SmartHomeTheme { HouseSettingsScreen(SettingsUiState(houseNameInput = "Mi casa"), {}, {}, {}) }
+    SmartHomeTheme { HouseSettingsScreen(SettingsUiState(), {}, {}, {}) }
 }

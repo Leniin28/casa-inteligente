@@ -21,12 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ecore.demo2.R
 import com.ecore.demo2.core.model.WaterReading
 import com.ecore.demo2.core.ui.LoadState
 import com.ecore.demo2.core.ui.components.ArcLegendItem
@@ -107,7 +109,7 @@ private fun WaterContent(
     ) {
         item {
             SmartHomeHeroHeader(
-                userName = "Mi casa",
+                userName = stringResource(R.string.my_home),
                 activeTab = HomeTab.AGUA,
                 unreadAlerts = 0,
                 onSelectTab = { tab ->
@@ -123,16 +125,16 @@ private fun WaterContent(
 
         item {
             BudgetArcCard(
-                title = "Nivel de agua (Firebase en vivo)",
+                title = stringResource(R.string.live_firebase_water),
                 consumedText = waterPercentText,
-                budgetSubtitle = "de 100% de capacidad total",
+                budgetSubtitle = stringResource(R.string.capacity_total),
                 progressFraction = progress,
                 primaryArcColor = Color(0xFF1565C0),
                 secondaryArcColor = Color(0xFF29B6F6),
                 legendItems = listOf(
-                    ArcLegendItem("Nivel", waterPercentText, Color(0xFF1565C0)),
-                    ArcLegendItem("Caudal", Format.flow(reading.flowLitersPerMinute), Color(0xFF0284C7)),
-                    ArcLegendItem("Límite", "100%", Color(0xFFE2E8F0)),
+                    ArcLegendItem(stringResource(R.string.level), waterPercentText, Color(0xFF1565C0)),
+                    ArcLegendItem(stringResource(R.string.flow), Format.flow(reading.flowLitersPerMinute), Color(0xFF0284C7)),
+                    ArcLegendItem(stringResource(R.string.limit), "100%", Color(0xFFE2E8F0)),
                 ),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -150,14 +152,14 @@ private fun WaterContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     WaterMetricTile(
-                        label = "NIVEL DE AGUA",
+                        label = stringResource(R.string.water_level_upper),
                         value = waterPercentText,
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF1976D2),
                         modifier = Modifier.weight(1f),
                     )
                     WaterMetricTile(
-                        label = "CAUDAL ACTUAL",
+                        label = stringResource(R.string.current_flow_upper),
                         value = Format.flow(reading.flowLitersPerMinute),
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF3949AB),
@@ -170,14 +172,14 @@ private fun WaterContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     WaterMetricTile(
-                        label = "ESTADO TANQUE",
-                        value = if (clampedPercent > 20.0) "Óptimo" else "Bajo nivel",
+                        label = stringResource(R.string.tank_status_upper),
+                        value = if (clampedPercent > 20.0) stringResource(R.string.tank_normal) else stringResource(R.string.tank_low),
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF8E24AA),
                         modifier = Modifier.weight(1f),
                     )
                     WaterMetricTile(
-                        label = "ACTUALIZACIÓN",
+                        label = stringResource(R.string.updated_upper),
                         value = Format.time(reading.timestamp),
                         containerColor = Color(0xFFEBF5FF),
                         accentColor = Color(0xFF0284C7),
@@ -201,12 +203,12 @@ private fun WaterContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Historial de Agua · Nivel: $waterPercentText · Caudal: ${Format.flow(reading.flowLitersPerMinute)}",
+                        text = stringResource(R.string.water_history_summary, waterPercentText, Format.flow(reading.flowLitersPerMinute)),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = Color(0xFF0F172A),
                     )
                     Text(
-                        text = "Actualizado ${Format.time(reading.timestamp)}",
+                        text = stringResource(R.string.updated_time, Format.time(reading.timestamp)),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF475569),
                     )

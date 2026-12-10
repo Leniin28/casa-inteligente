@@ -1,7 +1,9 @@
 package com.ecore.demo2.feature.electricity
 
+import com.ecore.demo2.R
 import com.ecore.demo2.core.repository.DataResult
 import com.ecore.demo2.core.ui.LoadState
+import com.ecore.demo2.core.ui.UiText
 import com.ecore.demo2.core.ui.preview.PreviewData
 import com.ecore.demo2.testutil.FakeSmartHomeRepository
 import com.ecore.demo2.testutil.MainDispatcherRule
@@ -41,7 +43,7 @@ class ElectricityViewModelTest {
         val state = ElectricityViewModel(repository).uiState.value.reading
 
         assertTrue(state is LoadState.Error)
-        assertTrue((state as LoadState.Error).message.contains("conectar"))
+        assertEquals(UiText.Resource(R.string.backend_connection_error), (state as LoadState.Error).message)
     }
 
     @Test

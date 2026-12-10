@@ -2,7 +2,9 @@ package com.ecore.demo2.feature.auth.register
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ecore.demo2.R
 import com.ecore.demo2.core.repository.AuthRepository
+import com.ecore.demo2.core.ui.UiText
 import com.ecore.demo2.core.util.Validators
 import com.ecore.demo2.core.util.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,11 +33,11 @@ class RegisterViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isLoading) return
         val validationError = when {
-            state.name.isBlank() -> "Introduce tu nombre."
-            !Validators.isValidEmail(state.email) -> "Introduce un email válido."
+            state.name.isBlank() -> UiText.Resource(R.string.enter_name)
+            !Validators.isValidEmail(state.email) -> UiText.Resource(R.string.invalid_email)
             !Validators.isValidPassword(state.password) ->
-                "La contraseña debe tener al menos ${Validators.MIN_PASSWORD_LENGTH} caracteres."
-            state.password != state.confirmPassword -> "Las contraseñas no coinciden."
+                UiText.Resource(R.string.short_password, listOf(Validators.MIN_PASSWORD_LENGTH))
+            state.password != state.confirmPassword -> UiText.Resource(R.string.password_mismatch)
             else -> null
         }
         if (validationError != null) {

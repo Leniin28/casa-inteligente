@@ -23,6 +23,9 @@ import javax.inject.Singleton
 interface SettingsRepository {
     val settings: Flow<AppSettings>
 
+    val termsAccepted: Flow<Boolean>
+    suspend fun setTermsAccepted(accepted: Boolean)
+
     suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setDataSource(type: DataSourceType)
 
@@ -36,6 +39,21 @@ interface SettingsRepository {
 class DataStoreSettingsRepository @Inject constructor(
     @SettingsPreferences private val dataStore: DataStore<Preferences>,
 ) : SettingsRepository {
+
+    override val termsAccepted: Flow<Boolean> = dataStore.data
+        .catch { e ->
+            if (e is IOException) emit(emptyPreferences()) else throw e
+        }
+        .map { prefs ->
+            prefs[Keys.TERMS_ACCEPTED] ?: false
+        }
+        .distinctUntilChanged()
+
+    override suspend fun setTermsAccepted(accepted: Boolean) {
+        dataStore.edit {
+            it[Keys.TERMS_ACCEPTED] = accepted
+        }
+    }
 
     override val settings: Flow<AppSettings> = dataStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
@@ -76,5 +94,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val BACKEND_URL = stringPreferencesKey("backend_url")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val HOUSE_NAME = stringPreferencesKey("house_name")
+
+        val TERMS_ACCEPTED = booleanPreferencesKey("terms_accepted")
     }
 }

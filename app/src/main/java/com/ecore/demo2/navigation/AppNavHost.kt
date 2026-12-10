@@ -26,10 +26,15 @@ import com.ecore.demo2.feature.settings.SettingsRoute
 import com.ecore.demo2.feature.settings.about.AboutRoute
 import com.ecore.demo2.feature.settings.status.SystemStatusRoute
 import com.ecore.demo2.feature.water.WaterRoute
+import com.ecore.demo2.feature.auth.terms.TermsScreen
 
 /** Grafo de navegación completo. Las pantallas solo reciben lambdas, nunca el NavController. */
 @Composable
-fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+fun AppNavHost(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    onAcceptTerms: () -> Unit
+) {
     val back: () -> Unit = { navController.popBackStack() }
     val openHome: () -> Unit = {
         navController.navigate(Routes.HomeGraph) {
@@ -40,6 +45,21 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
 
     NavHost(navController = navController, startDestination = Routes.Splash, modifier = modifier) {
         composable<Routes.Splash> { SplashScreen() }
+
+        //Terminos y Condiciones
+        composable<Routes.Terms> {
+            TermsScreen(
+                onContinue = {
+                    onAcceptTerms()
+
+                    navController.navigate(Routes.Login) {
+                        popUpTo<Routes.Terms> {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+        }
 
         composable<Routes.Login> {
             LoginRoute(

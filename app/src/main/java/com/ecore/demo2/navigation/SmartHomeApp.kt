@@ -29,22 +29,52 @@ import com.ecore.demo2.R
  * También redirige a Login o a Inicio cuando cambia la sesión.
  */
 @Composable
-fun SmartHomeApp(isLoggedIn: Boolean?) {
+fun SmartHomeApp(
+    isLoggedIn: Boolean?,
+    termsAccepted: Boolean?,
+    onAcceptTerms: () -> Unit
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
-    LaunchedEffect(isLoggedIn) {
+    LaunchedEffect(isLoggedIn, termsAccepted, currentDestination) {
         val loggedIn = isLoggedIn ?: return@LaunchedEffect
+        val accepted = termsAccepted ?: return@LaunchedEffect
+
         val destination = navController.currentDestination
-        val onAuthScreen = destination != null && AUTH_ROUTES.any { destination.hasRoute(it) }
+        val onAuthScreen = destination != null &&
+                AUTH_ROUTES.any { destination.hasRoute(it) }
+
         val onSplash = destination?.hasRoute(Routes.Splash::class) ?: true
+
         when {
-            loggedIn && (onSplash || onAuthScreen) -> navController.navigate(Routes.HomeGraph) {
-                popUpTo(navController.graph.id) { inclusive = true }
+            loggedIn && (onSplash || onAuthScreen) -> {
+                navController.navigate(Routes.HomeGraph) {
+                    popUpTo(navController.graph.id) {
+                        inclusive = true
+                    }
+                }
             }
-            !loggedIn && !onAuthScreen -> navController.navigate(Routes.Login) {
-                popUpTo(navController.graph.id) { inclusive = true }
+
+            !loggedIn && onSplash -> {
+                navController.navigate(
+                    if (accepted) Routes.Login else Routes.Terms
+                ) {
+                    popUpTo(navController.graph.id) {
+                        inclusive = true
+                    }
+                }
+            }
+
+            !loggedIn && !onAuthScreen -> {
+                navController.navigate(
+                    if (accepted) Routes.Login else Routes.Terms
+                ) {
+                    popUpTo(navController.graph.id) {
+                        inclusive = true
+                    }
+                }
             }
         }
     }
@@ -93,12 +123,18 @@ fun SmartHomeApp(isLoggedIn: Boolean?) {
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
+            onAcceptTerms = onAcceptTerms
         )
     }
 }
 
-private val AUTH_ROUTES = listOf(Routes.Login::class, Routes.Register::class, Routes.ForgotPassword::class)
-
+//Autenticacion Terminos y condiciones
+private val AUTH_ROUTES = listOf(
+    Routes.Terms::class,
+    Routes.Login::class,
+    Routes.Register::class,
+    Routes.ForgotPassword::class
+)
 private fun NavDestination?.isInGraph(destination: TopLevelDestination): Boolean =
     this?.hierarchy?.any { it.hasRoute(destination.graphClass) } == true
 

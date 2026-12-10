@@ -43,15 +43,27 @@ class RegisterViewModel @Inject constructor(
             return
         }
 
+        // Bloquear internamente solicitudes duplicadas
+        _uiState.update { it.copy(isLoading = true, error = null) }
+
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 authRepository.register(state.name, state.email, state.password)
-                _uiState.update { it.copy(isLoading = false) }
+
+                _uiState.update {
+                    it.copy(isLoading = false)
+                }
+
             } catch (e: CancellationException) {
                 throw e
+
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = e.toUserMessage()) }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = e.toUserMessage()
+                    )
+                }
             }
         }
     }

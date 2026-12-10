@@ -1,11 +1,16 @@
 package com.ecore.demo2.feature.auth.login
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +32,19 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ecore.demo2.core.ui.theme.SmartHomeTheme
+import androidx.compose.material3.ButtonDefaults
+
+import com.ecore.demo2.R
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontFamily
+
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 
 // ---- Conexión con el ViewModel (normalmente no hace falta tocarla) ----
 
@@ -52,6 +70,7 @@ fun LoginRoute(
 // ---- Diseño (Persona 1) ----
 
 @Composable
+
 fun LoginScreen(
     state: LoginUiState,
     onEmailChange: (String) -> Unit,
@@ -61,51 +80,203 @@ fun LoginScreen(
     onForgotPassword: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    var passwordVisible by remember { mutableStateOf(false) }
     Scaffold { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(
+                    Color(0xFFF1F5FC)
+                )
                 .padding(padding)
                 .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Casa Inteligente", style = MaterialTheme.typography.headlineMedium)
-            Text("Inicia sesión")
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color(0xFF1E5BD7),
+                                Color(0xFF087F9B),
+                                Color(0xFF079B78)
+                            )
+                        )
+                    )
+                    .padding(vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.logo_casa),
+                    contentDescription = "Logo Casa Inteligente",
+                    modifier = Modifier.size(64.dp)
+                )
 
-            OutlinedTextField(
-                value = state.email,
-                onValueChange = onEmailChange,
-                label = { Text("Email") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = state.password,
-                onValueChange = onPasswordChange,
-                label = { Text("Contraseña") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth(),
-            )
+                Text(
+                    text = "XIU",
+                    fontSize = 30.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = Color(0xFFFFFFFF),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-
-            Button(onClick = onLogin, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
-                if (state.isLoading) CircularProgressIndicator(Modifier.padding(2.dp)) else Text("Entrar")
+                Text(
+                    text = "Inteligencia para tu hogar",
+                    fontFamily = FontFamily.Monospace,
+                    color = Color(0xFFFFFFFF),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-            TextButton(onClick = onRegister) { Text("Crear cuenta") }
-            TextButton(onClick = onForgotPassword) { Text("¿Olvidaste tu contraseña?") }
-            TextButton(onClick = onOpenSettings) { Text("Configurar servidor / modo demo") }
 
-            Text(
-                "Cuenta de prueba: demo@casa.local / demo1234",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFFF1F5FC))
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = "BIENVENIDO",
+                    fontSize = 24.sp,
+                    fontFamily = FontFamily.Serif,
+                    color = Color(0xFF000000),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    text = "INICIA SESIÓN",
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.SansSerif,
+                    textAlign = TextAlign.Start,
+                    color = Color(0xFF000000)
+                )
+
+                OutlinedTextField(
+                    value = state.email,
+                    onValueChange = onEmailChange,
+                    label = { Text("Email") },
+                    shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = state.password,
+                    onValueChange = onPasswordChange,
+                    label = { Text("Contraseña") },
+                    shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
+                    visualTransformation = if (passwordVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingIcon = {
+                        TextButton(
+                            onClick = { passwordVisible = !passwordVisible }
+                        ) {
+                            Text(if (passwordVisible) "Ocultar" else "Mostrar")
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
+                Button(
+                    onClick = onLogin,
+                    enabled = !state.isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color(0xFF1E5BD7),
+                                    Color(0xFF087F9B),
+                                    Color(0xFF079B78)
+                                )
+                            ),
+                            shape = RoundedCornerShape(20.dp)
+                        ),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    if (state.isLoading) {
+                        CircularProgressIndicator(
+                            Modifier.padding(2.dp),
+                            color = Color.White
+                        )
+                    } else {
+                        Text("INICIAR SESIÓN")
+                    }
+                }
+                // Botón Crear cuenta
+                Button(
+                    onClick = onRegister,
+                    modifier = Modifier
+                        .fillMaxWidth(0.85f)
+                        .align(Alignment.CenterHorizontally)
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color(0xFF1E5BD7),
+                                    Color(0xFF087F9B),
+                                    Color(0xFF079B78)
+                                )
+                            ),
+                            shape = RoundedCornerShape(20.dp)
+                        ),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("CREAR CUENTA")
+                }
+
+                // Botón Olvidaste tu contraseña
+                Button(
+                    onClick = onForgotPassword,
+                    modifier = Modifier
+                        .fillMaxWidth(0.85f)
+                        .align(Alignment.CenterHorizontally)
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color(0xFF1E5BD7),
+                                    Color(0xFF087F9B),
+                                    Color(0xFF079B78)
+                                )
+                            ),
+                            shape = RoundedCornerShape(20.dp)
+                        ),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("¿OLVIDASTE TU CONTRASEÑA?")
+                }
+                TextButton(onClick = onOpenSettings) { Text("Configurar servidor / modo demo") }
+
+                Text(
+                    "Cuenta de prueba: demo@casa.local / demo1234",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }

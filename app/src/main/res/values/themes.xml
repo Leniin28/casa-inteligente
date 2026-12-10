@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Demo2" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Demo2.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#031127                    </item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Demo2</item>
+        
+    </style>
 </resources>

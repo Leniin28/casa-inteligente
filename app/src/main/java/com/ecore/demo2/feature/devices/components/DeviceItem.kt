@@ -4,22 +4,31 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecore.demo2.core.model.Device
 import com.ecore.demo2.core.model.DeviceStatus
+import com.ecore.demo2.core.model.DeviceType
 import com.ecore.demo2.core.ui.components.SectionCard
 import com.ecore.demo2.core.ui.components.ValueRow
 import com.ecore.demo2.core.ui.format.Format
 import com.ecore.demo2.core.ui.format.label
 
 @Composable
-fun DeviceItem(device: Device, modifier: Modifier = Modifier) {
+fun DeviceItem(
+    device: Device,
+    liveVoltage: Double? = null,
+    liveWaterPercent: Double? = null,
+    modifier: Modifier = Modifier,
+) {
     SectionCard(modifier = modifier, title = device.name) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -33,19 +42,19 @@ fun DeviceItem(device: Device, modifier: Modifier = Modifier) {
             )
 
             val statusContainerColor = when (device.status) {
-                DeviceStatus.ACTIVE -> MaterialTheme.colorScheme.primaryContainer
-                DeviceStatus.PROBABLY_ACTIVE -> MaterialTheme.colorScheme.tertiaryContainer
-                DeviceStatus.INACTIVE -> MaterialTheme.colorScheme.surfaceVariant
-                DeviceStatus.UNKNOWN -> MaterialTheme.colorScheme.errorContainer
+                DeviceStatus.ACTIVE -> Color(0xFFECFDF3)
+                DeviceStatus.PROBABLY_ACTIVE -> Color(0xFFFEF3C7)
+                DeviceStatus.INACTIVE -> Color(0xFFF1F5F9)
+                DeviceStatus.UNKNOWN -> Color(0xFFFEE2E2)
             }
             val statusContentColor = when (device.status) {
-                DeviceStatus.ACTIVE -> MaterialTheme.colorScheme.onPrimaryContainer
-                DeviceStatus.PROBABLY_ACTIVE -> MaterialTheme.colorScheme.onTertiaryContainer
-                DeviceStatus.INACTIVE -> MaterialTheme.colorScheme.onSurfaceVariant
-                DeviceStatus.UNKNOWN -> MaterialTheme.colorScheme.onErrorContainer
+                DeviceStatus.ACTIVE -> Color(0xFF16A34A)
+                DeviceStatus.PROBABLY_ACTIVE -> Color(0xFFD97706)
+                DeviceStatus.INACTIVE -> Color(0xFF64748B)
+                DeviceStatus.UNKNOWN -> Color(0xFFDC2626)
             }
             Surface(
-                shape = MaterialTheme.shapes.small,
+                shape = RoundedCornerShape(8.dp),
                 color = statusContainerColor,
             ) {
                 Text(
@@ -53,11 +62,23 @@ fun DeviceItem(device: Device, modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = statusContentColor,
+                    fontWeight = FontWeight.Bold,
                 )
             }
         }
 
         ValueRow("Potencia estimada", Format.watts(device.estimatedPowerWatts))
+
+        if (device.type == DeviceType.LIGHTING) {
+            val volt = liveVoltage ?: 120.0
+            ValueRow("Voltaje LED (en vivo)", Format.volts(volt))
+        }
+
+        if (device.type == DeviceType.PUMP) {
+            val pct = liveWaterPercent ?: 50.0
+            ValueRow("Nivel de agua (bomba)", "${Format.number(pct, 1)} %")
+        }
+
         device.confidence?.let {
             ValueRow("Confianza de detección", Format.percent(it))
         }
